@@ -276,7 +276,7 @@ const keepLocal=()=>{try{localStorage.setItem(LK(),JSON.stringify(S))}catch(e){}
 // ---- Sync: merge item by item, so two devices never erase each other's changes.
 // Every booking/lesson carries u = when it last changed on any device; deletions are kept in S.del ("kind:id" -> time).
 // When two copies meet, each booking and lesson keeps its newest version; a deletion wins over older versions.
-let dirty=false,saving=false,prev={};
+let dirty=false,saving=false,prev={},chain=0;
 const KINDS=['bookings','lessons'];
 const sig=x=>JSON.stringify(Object.assign({},x,{u:0}));
 const snap=s=>{const o={tpl:s.tpl||''};KINDS.forEach(k=>(s[k]||[]).forEach(x=>{o[k+':'+x.id]=sig(x)}));return o};
@@ -297,7 +297,10 @@ function merge(a,b){
  m.ts=Math.max(a.ts||0,b.ts||0);
  return m;
 }
-const canon=s=>JSON.stringify([KINDS.map(k=>(s[k]||[]).slice().sort((x,y)=>x.id<y.id?-1:1)),Object.keys(s.del||{}).sort().map(k=>k+s.del[k]),s.tpl||'']);
+// Key order does not matter here: the cloud (Postgres jsonb) returns object keys in its own order, so a plain
+// JSON.stringify saw a "difference" on every read and saved again and again in a loop.
+const st=v=>Array.isArray(v)?'['+v.map(st).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+st(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const canon=s=>st([KINDS.map(k=>(s[k]||[]).slice().sort((x,y)=>x.id<y.id?-1:1)),Object.keys(s.del||{}).sort().map(k=>k+s.del[k]),s.tpl||'']);
 // Bring the cloud copy in. Returns true if anything on this device changed.
 function absorb(d){
  if(!(d&&d.bookings))return false;
@@ -315,13 +318,15 @@ function save(){
  if(user)flush();else setStatus('נשמר במכשיר הזה בלבד');
 }
 // Read the cloud copy, merge, then write the merged copy back.
-async function push(){const d=await fetchCloud(),ch=absorb(d);S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;return ch}
+// Skips the write when the cloud already holds exactly this content.
+async function push(){const d=await fetchCloud(),ch=absorb(d);if(d&&d.bookings&&canon(S)===canon(d)){dirty=false;return ch}S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;return ch}
 async function flush(){
  if(saving||!dirty||!user)return;
  saving=true;dirty=false;
  let ok=false,ch=false;try{ch=await push();ok=true}catch(e){}
  saving=false;
- if(ok){if(ch&&!adding&&!editId)render();if(dirty)flush()}
+ // Safety net: at most 5 saves in a row, then wait 30 seconds, so a loop can never run every second again.
+ if(ok){if(ch&&!adding&&!editId)render();if(dirty){if(++chain<5)flush();else{chain=0;setTimeout(flush,30000)}}else chain=0}
  else{dirty=true;setStatus(navigator.onLine?'השמירה נכשלה, מנסה שוב…':'אין חיבור לאינטרנט, השינוי יישמר כשהחיבור יחזור');setTimeout(flush,3000)}
 }
 async function pull(){
