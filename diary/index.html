@@ -202,6 +202,15 @@ nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inlin
 .tfile label.ghost{display:inline-block;margin:0;cursor:pointer}
 .nt{margin-top:2px}.nt summary{display:inline-block;list-style:none;cursor:pointer;font-size:.78rem;color:var(--brand);text-decoration:underline}.nt summary::-webkit-details-marker{display:none}.nt[open] summary{margin-bottom:2px}.nt div{font-size:.86rem;color:var(--mute);white-space:pre-line}
 .remset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--mute);margin:4px 0 8px}.remset select{width:auto;padding:4px 8px}
+.qbox{position:relative;margin-top:12px}
+.qbox input{width:100%;box-sizing:border-box;padding-inline-end:40px}
+.qx{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);font-size:1rem;padding:6px 8px}
+.qx[hidden],#qlist[hidden]{display:none}
+.qls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.qd{background:var(--tint2);color:var(--brand);border:0;border-radius:8px;padding:4px 10px;font-size:.82rem;font-weight:600}
+.qd.past{background:var(--bg);color:var(--mute);font-weight:400}
+main.swl{animation:swl .22s ease-out}main.swr{animation:swr .22s ease-out}
+@keyframes swl{from{transform:translateX(-24px);opacity:.4}}@keyframes swr{from{transform:translateX(24px);opacity:.4}}
 .chip.off,.blk.off{background:repeating-linear-gradient(135deg,#e7edf2 0 6px,#d6dee5 6px 12px);color:#33475b}
 .blk.off.all{opacity:.85}
 .tfl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%}
@@ -534,9 +543,33 @@ function selHtml(){
  const x=calSel&&(S.blocks||[]).find(y=>y.id===calSel);if(x)return bkDetail(x);
  return '<div class="nolsn" style="margin-top:8px">לחיצה על שיעור או אירוע מראה את הפרטים.</div>';
 }
+// ---- Customer search: by name or phone, shows each matching booking with its lessons and money.
+let q='';
+const qNorm=s=>String(s||'').toLowerCase().replace(/[\s\-()]/g,'');
+function qHits(){
+ const k=qNorm(q),d=k.replace(/\D/g,'');if(!k)return [];
+ return S.bookings.filter(b=>qNorm(b.name).includes(k)||(d.length>=3&&String(b.phone||'').replace(/\D/g,'').includes(d))).sort((x,y)=>firstD(y).localeCompare(firstD(x)));
+}
+function qHtml(){
+ const B=qHits();if(!B.length)return '<div class="nolsn">לא נמצא לקוח בשם הזה.</div>';
+ return `<div class="sub" style="margin:8px 2px">${B.length===1?'נמצאה הזמנה אחת':'נמצאו '+B.length+' הזמנות'}</div>`+B.map(b=>{const L=S.lessons.filter(l=>l.bid===b.id).sort(cmp),r=remOf(b),t=today();
+  return `<div class="card qres"><div class="nm">${esc(b.name)}</div>${b.phone?`<div class="sub"><bdi dir="ltr">${esc(b.phone)}</bdi></div>`:''}
+<div class="sub">${L.length} שיעורים · ${hrsOf(L)} שעות</div>
+<div class="qls">${L.map(l=>`<button class="qd${l.date<t?' past':''}" data-act="qGo" data-id="${l.date}">${fmtS(l.date)} ${l.start}</button>`).join('')||'<span class="sub">אין שיעורים</span>'}</div>
+<div class="sub">שולם: <b>${money(r2(paidOf(b)),b.cur)}</b> · נשאר: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
+${noteB(b)}<div class="acts"><button class="ghost" data-act="edit" data-id="${b.id}">עריכה</button><button class="ghost" data-act="qPay" data-id="${b.id}">לתשלומים</button></div></div>`}).join('');
+}
 function vLessons(){
  const t=today(),up=S.lessons.filter(l=>l.date>=t).sort(cmp),past=S.lessons.filter(l=>l.date<t).sort((a,b)=>cmp(b,a));
  let h=(adding||editId)?bookingForm():`<button class="btn full" data-act="addB" style="margin-top:12px">הוספת הזמנה</button>`;
+ const sq=!adding&&!editId&&S.bookings.length;if(!sq)q='';
+ if(sq)h+=`<div class="qbox"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 חיפוש לקוח לפי שם או טלפון" value="${esc(q)}"><button class="qx" data-act="qClear" aria-label="ניקוי החיפוש"${q?'':' hidden'}>✕</button></div><div id="qout">${q?qHtml():''}</div>`;
+ return h+`<div id="qlist"${q?' hidden':''}>${lessonsList(up,past)}</div>`;
+}
+// Typing in the search box updates only the results, so the keyboard stays open.
+function qLive(){const i=$('#q');if(!i)return;q=i.value.trim();$('#qout').innerHTML=q?qHtml():'';$('#qlist').hidden=!!q;$('.qx').hidden=!q}
+function lessonsList(up,past){
+ const t=today();let h='';
  if(!up.length&&!adding)h+=`<div class="empty">אין שיעורים קרובים.<br>הוסף את ההזמנה הראשונה ליומן.</div>`;
  if(up.length||past.length)h+=`<div class="seg"><button data-act="view" data-id="cards" aria-pressed="${view==='cards'}">רשימה</button><button data-act="view" data-id="table" aria-pressed="${view==='table'}">טבלה</button></div>`;
  if(view==='table'){if(up.length)h+=table(up);if(past.length)h+=`<details><summary>שיעורים שהיו (${past.length})</summary>${table(past)}</details>`;return h}
@@ -881,6 +914,9 @@ document.addEventListener('click',e=>{
  else if(a==='calGo'){calD=id;calV='day';calSel=null}
  else if(a==='calNav'){calSel=null;const[y,m]=calD.split('-').map(Number);if(calV==='month'){const x=new Date(y,m-1+(+id),1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'),fl=S.lessons.filter(l=>l.date.startsWith(k)).sort(cmp)[0];calD=fl?fl.date:k+'-01'}else calD=addD(calD,(+id)*(calV==='week'?7:1))}
  else if(a==='calToday'){calD=today();calSel=null}
+ else if(a==='qClear'){q='';render();const i=$('#q');if(i)i.focus();return}
+ else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
+ else if(a==='qPay'){tab='pay';payOpen.add(id);render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
  else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
  else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')){b.classList.add('done');b.removeAttribute('data-act')}calMenu=null;setTimeout(render,400);return}
  else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
@@ -913,8 +949,21 @@ document.addEventListener('change',e=>{
  else if(t.dataset.f){const b=S.bookings.find(x=>x.id===t.dataset.id);if(b){b[t.dataset.f]=t.tagName==='SELECT'?t.value:(+t.value||0);save();render()}}
  cash();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='tpl'){tplLive();return}if(t.closest&&t.closest('.padd')){payPrev(t.closest('.det'));return}if(t.id==='f-dep')t.dataset.manual='1';else if(t.id==='f-total'){const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round((+t.value||0)*10)/100||''}cash()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){qLive();return}if(t.id==='tpl'){tplLive();return}if(t.closest&&t.closest('.padd')){payPrev(t.closest('.det'));return}if(t.id==='f-dep')t.dataset.manual='1';else if(t.id==='f-total'){const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round((+t.value||0)*10)/100||''}cash()});
 
+// ---- Calendar swipe: like the arrows (Hebrew direction): swipe right = next, swipe left = previous.
+let swX=null,swY=0,swT=0;
+const mainEl=$('#main');
+mainEl.addEventListener('touchstart',e=>{const p=e.touches[0];swX=null;
+ if(tab!=='cal'||e.touches.length>1||blkForm||e.target.closest('input,select,textarea,.card'))return;
+ if(p.clientX<24||p.clientX>innerWidth-24)return; // leave the screen edges to the phone's own back gesture
+ swX=p.clientX;swY=p.clientY;swT=Date.now()},{passive:true});
+mainEl.addEventListener('touchend',e=>{if(swX===null)return;const p=e.changedTouches[0],dx=p.clientX-swX,dy=p.clientY-swY;swX=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-swT>800)return;
+ const n=dx>0?1:-1,b=document.querySelector(`[data-act=calNav][data-id="${n}"]`);if(!b)return;
+ b.click();mainEl.classList.remove('swl','swr');void mainEl.offsetWidth;mainEl.classList.add(n>0?'swl':'swr');
+},{passive:true});
+mainEl.addEventListener('animationend',()=>mainEl.classList.remove('swl','swr'));
 // sampleFn stays null: auto-fill uses the free pattern reader (parseMsg). An AI version could plug in here later.
 let sampleFn=null;
 render();
