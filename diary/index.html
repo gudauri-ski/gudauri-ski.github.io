@@ -214,6 +214,9 @@ nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inlin
 .qd{background:var(--tint2);color:var(--brand);border:0;border-radius:8px;padding:4px 10px;font-size:.82rem;font-weight:600}
 .qd.past{background:var(--bg);color:var(--mute);font-weight:400}
 #calbody{overflow:hidden}#calbody.swl>*{animation:swl .22s ease-out}#calbody.swr>*{animation:swr .22s ease-out}
+/* Computer screens: use more of the width; the bottom menu stays centered instead of stretching edge to edge. */
+@media (min-width:900px){main,header{max-width:1000px;padding:0 28px}nav{padding-inline:max(8px,calc(50% - 320px))}nav button{font-size:.85rem}.askbox{max-width:460px}}
+@media (min-width:900px) and (hover:hover){nav button:hover{color:var(--brand)}}
 @keyframes swl{from{transform:translateX(-24px);opacity:.4}}@keyframes swr{from{transform:translateX(24px);opacity:.4}}
 .chip.off,.blk.off{background:repeating-linear-gradient(135deg,#e7edf2 0 6px,#d6dee5 6px 12px);color:#33475b}
 .blk.off.all{opacity:.85}
