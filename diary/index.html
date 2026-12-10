@@ -482,23 +482,30 @@ const BK_KINDS=['הפסקה','יום חופש','אירוע'];
 const bkName=x=>x.title||x.kind;
 const bkWhen=x=>x.all?'כל היום':x.start+'–'+x.end;
 const bkOn=d=>(S.blocks||[]).filter(x=>x.date===d).sort((a,c)=>(a.all?'':a.start).localeCompare(c.all?'':c.start));
-const bkDetail=x=>`<div class="card" style="margin-top:12px"><div class="nm">${esc(bkName(x))}</div><div class="det"><div>${fmtD(x.date)}, ${bkWhen(x)}</div>${x.title?`<div class="sub">${esc(x.kind)}</div>`:''}<div class="acts">${del(x.id,'delBlk')}</div></div></div>`;
+// An event over several days is saved as one entry per day sharing the same g (group); deleting removes the whole group.
+const bkGroup=x=>(S.blocks||[]).filter(y=>x.g?y.g===x.g:y.id===x.id).sort((a,c)=>a.date.localeCompare(c.date));
+const bkDetail=x=>{const G=bkGroup(x),d=G.length>1?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date)+' ('+G.length+' ימים)':fmtD(x.date);return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bkName(x))}</div><div class="det"><div>${d}, ${bkWhen(x)}</div>${x.title?`<div class="sub">${esc(x.kind)}</div>`:''}<div class="acts">${del(x.id,'delBlk')}</div></div></div>`};
 let blkForm=false;
-const blkFormHtml=()=>`<div class="card" style="margin-top:12px"><div class="nm">חסימה ביומן</div><div class="row"><div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div><div><label for="bk-date">תאריך</label><input type="date" id="bk-date" value="${calD||today()}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא"><label class="chkl"><input type="checkbox" id="bk-all"> כל היום</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="12:00"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="13:00"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">שמירה ביומן</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`;
+const blkFormHtml=()=>`<div class="card" style="margin-top:12px"><div class="nm">הוספת אירוע</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${calD||today()}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${calD||today()}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול"><label class="chkl"><input type="checkbox" id="bk-all"> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="12:00"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="13:00"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">שמירה ביומן</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`;
+// "All day" fills the working hours 10:00–17:00 (they can still be changed).
+function bkAllUi(on){const s=$('#bk-st'),e=$('#bk-en');if(!s)return;if(on){s.value='10:00';e.value='17:00'}else if(s.value==='10:00'&&e.value==='17:00'){s.value='12:00';e.value='13:00'}}
 function saveBlk(){
- const kind=$('#bk-kind').value,date=$('#bk-date').value,all=$('#bk-all').checked,start=$('#bk-st').value,end=$('#bk-en').value,e=$('#bkerr');
+ const kind=$('#bk-kind').value,date=$('#bk-date').value,to=$('#bk-to').value||date,all=$('#bk-all').checked,start=$('#bk-st').value,end=$('#bk-en').value,e=$('#bkerr');
  if(!date){e.textContent='בחרי תאריך';return false}
- if(!all&&!(start&&end&&start<end)){e.textContent='שעת הסיום צריכה להיות אחרי שעת ההתחלה';return false}
- (S.blocks=S.blocks||[]).push({id:uid(),kind,title:$('#bk-title').value.trim(),date,all,start:all?'':start,end:all?'':end});
+ if(to<date){e.textContent='תאריך הסיום צריך להיות אחרי תאריך ההתחלה';return false}
+ if(!(start&&end&&start<end)){e.textContent='שעת הסיום צריכה להיות אחרי שעת ההתחלה';return false}
+ const days=[];for(let d=date;d<=to&&days.length<60;d=addD(d,1))days.push(d);
+ const g=days.length>1?uid():'',title=$('#bk-title').value.trim();
+ days.forEach(d=>(S.blocks=S.blocks||[]).push(Object.assign({id:uid(),kind,title,date:d,all,start,end},g?{g}:{})));
  blkForm=false;calD=date;save();return true;
 }
 const tl=(days,hp)=>{
  const L=S.lessons.filter(l=>days.includes(l.date)),K=(S.blocks||[]).filter(x=>days.includes(x.date)),wk=days.length>1,hd=wk?32:10;
- let h0=10,h1=17;L.concat(K.filter(x=>!x.all)).forEach(l=>{h0=Math.min(h0,Math.floor(mins(l.start)/60));h1=Math.max(h1,Math.ceil(mins(l.end)/60))});
+ let h0=10,h1=17;L.concat(K.filter(x=>x.start&&x.end)).forEach(l=>{h0=Math.min(h0,Math.floor(mins(l.start)/60));h1=Math.max(h1,Math.ceil(mins(l.end)/60))});
  const H=(h1-h0)*hp;
  const axis=Array.from({length:h1-h0+1},(_,i)=>`<span class="hl" style="top:${i*hp-7}px">${String(h0+i).padStart(2,'0')}:00</span>`).join('');
  const cols=days.map(d=>{
-  const kb=K.filter(x=>x.date===d).map(x=>{const t=x.all?0:(mins(x.start)-h0*60)/60*hp,ht=x.all?H-2:Math.max(18,(mins(x.end)-mins(x.start))/60*hp-2);return `<button class="blk off${x.all?' all':''}${calSel===x.id?' on':''}" data-act="calPick" data-id="${x.id}" style="top:${t}px;height:${ht}px"><b>${esc(bkName(x))}</b>${wk||x.all?'':`<span>${x.start}–${x.end}</span>`}</button>`}).join('');
+  const kb=K.filter(x=>x.date===d).map(x=>{const tm=x.start&&x.end,t=tm?(mins(x.start)-h0*60)/60*hp:0,ht=tm?Math.max(18,(mins(x.end)-mins(x.start))/60*hp-2):H-2;return `<button class="blk off${x.all?' all':''}${calSel===x.id?' on':''}" data-act="calPick" data-id="${x.id}" style="top:${t}px;height:${ht}px"><b>${esc(bkName(x))}</b>${wk||x.all?'':`<span>${x.start}–${x.end}</span>`}</button>`}).join('');
   const bl=kb+L.filter(l=>l.date===d).map(l=>{const t=(mins(l.start)-h0*60)/60*hp,ht=Math.max(18,(mins(l.end)-mins(l.start))/60*hp-2);return `<button class="blk${calSel===l.id?' on':''}" data-act="calPick" data-id="${l.id}" style="top:${t}px;height:${ht}px"><b>${esc(bOf(l).name)}</b>${wk?'':`<span>${l.start}–${l.end}</span>`}</button>`}).join('');
   return `<div><div class="thd${d===today()?' tod':''}" style="height:${hd}px">${wk?`<button class="ghost" data-act="calGo" data-id="${d}">${new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'short'})} ${+d.slice(8)}</button>`:''}</div><div class="tbody" style="height:${H}px;--hp:${hp}px">${bl}</div></div>`}).join('');
  return `<div class="tl${wk?'':' day'}" style="grid-template-columns:40px repeat(${days.length},minmax(0,1fr))"><div><div style="height:${hd}px"></div><div class="axis" style="height:${H}px">${axis}</div></div>${cols}</div>`};
@@ -519,13 +526,13 @@ function vCal(){
   body=tl(days,wk?44:60)+selHtml();
  }
  const seg=[['month','לוח שנה'],['week','לוז שבועי'],['day','לוז יומי']].map(([k,t])=>`<button data-act="calV" data-id="${k}" aria-pressed="${calV===k}">${t}</button>`).join('');
- return `<div class="seg">${seg}</div><div class="calhd"><button class="ghost" data-act="calNav" data-id="-1" aria-label="הקודם">→</button><b>${title}</b><button class="ghost" data-act="calNav" data-id="1" aria-label="הבא">←</button></div><div class="acts" style="justify-content:center"><button class="ghost" data-act="calToday">היום</button><button class="ghost" data-act="addBlk">+ הפסקה / יום חופש / אירוע</button></div>${blkForm?blkFormHtml():''}${body}`;
+ return `<div class="seg">${seg}</div><div class="calhd"><button class="ghost" data-act="calNav" data-id="-1" aria-label="הקודם">→</button><b>${title}</b><button class="ghost" data-act="calNav" data-id="1" aria-label="הבא">←</button></div><div class="acts" style="justify-content:center"><button class="ghost" data-act="calToday">היום</button><button class="ghost" data-act="addBlk">+ הוספת אירוע</button></div>${blkForm?blkFormHtml():''}${body}`;
 }
 // The details card under the calendar: a lesson or a block.
 function selHtml(){
  const l=calSel&&S.lessons.find(x=>x.id===calSel);if(l)return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bOf(l).name)}</div>${detail(l)}</div>`;
  const x=calSel&&(S.blocks||[]).find(y=>y.id===calSel);if(x)return bkDetail(x);
- return '<div class="nolsn" style="margin-top:8px">לחיצה על שיעור או חסימה מראה את הפרטים.</div>';
+ return '<div class="nolsn" style="margin-top:8px">לחיצה על שיעור או אירוע מראה את הפרטים.</div>';
 }
 function vLessons(){
  const t=today(),up=S.lessons.filter(l=>l.date>=t).sort(cmp),past=S.lessons.filter(l=>l.date<t).sort((a,b)=>cmp(b,a));
@@ -864,7 +871,7 @@ document.addEventListener('click',e=>{
  else if(a==='addBlk'){blkForm=true;calSel=null}
  else if(a==='cancelBlk')blkForm=false;
  else if(a==='saveBlk'){if(!saveBlk())return}
- else if(a==='delBlk'){if(confirmId!==id)confirmId=id;else{confirmId=null;calSel=null;S.blocks=(S.blocks||[]).filter(x=>x.id!==id);save()}}
+ else if(a==='delBlk'){if(confirmId!==id)confirmId=id;else{confirmId=null;calSel=null;const x=(S.blocks||[]).find(y=>y.id===id),rm=new Set(x?bkGroup(x).map(y=>y.id):[id]);S.blocks=(S.blocks||[]).filter(y=>!rm.has(y.id));save()}}
  else if(a==='edit'){editId=id;tab='lessons';adding=false;confirmId=null;formTfs=tfsOf(S.bookings.find(x=>x.id===id)||{}).slice();window.scrollTo(0,0)}
  else if(a==='addB'){adding=true;editId=null;formBid=uid();formTfs=[]}
  else if(a==='cancel'){adding=false;editId=null}
@@ -897,8 +904,9 @@ document.addEventListener('change',e=>{
  if(t.id==='f-tf'){const fs=[...t.files];t.value='';upTf(fs);return}
  if(t.id==='tpl'){tplLive();save();return}
  if(t.id==='remd'){S.set=Object.assign({},S.set,{remDays:+t.value});save();render();return}
- if(t.id==='bk-all'){const w=$('#bk-times');if(w)w.hidden=t.checked;return}
- if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';$('#bk-times').hidden=c.checked}return}
+ if(t.id==='bk-all'){bkAllUi(t.checked);return}
+ if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';bkAllUi(c.checked)}return}
+ if(t.id==='bk-date'){const o=$('#bk-to');if(o&&(!o.value||o.value<t.value))o.value=t.value;return}
  if(t.id==='f-expt'){setExp(t.value,$('#f-expd').value);return}
  if(t.id==='f-n'){$('#ages').innerHTML=ageHtml(+t.value,$$('.f-age').map(i=>i.value))}
  else if(t.classList.contains('s-st')||t.classList.contains('s-en')){const r=t.closest('.sess'),s=r.querySelector('.s-st').value,en=r.querySelector('.s-en').value;if(s&&en)r.querySelector('.s-dur').value=autoDur(s,en)}
