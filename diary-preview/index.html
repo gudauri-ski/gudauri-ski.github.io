@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>יומן שיעורי סקי</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#f3f7fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1b25" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="יומן סקי">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Assistant:wght@400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
+<script>
+// PREVIEW ONLY (read-only): nothing here is saved. Writes to the cloud, file uploads, sign-out and the local saved copy are all switched off.
+(function(){
+ const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).startsWith('ski-diary'))return;return si.call(this,k,v)};
+ const cc=supabase.createClient;supabase.createClient=function(){const c=cc.apply(this,arguments),ok=()=>Promise.resolve({data:null,error:null}),chain=()=>({eq:ok,match:ok,in:ok});
+  const of=c.from.bind(c);c.from=t=>{const q=of(t);q.upsert=ok;q.insert=ok;q.update=chain;q.delete=chain;return q};
+  const sf=c.storage.from.bind(c.storage);c.storage.from=b=>{const s=sf(b);s.upload=ok;s.remove=ok;return s};
+  c.auth.signOut=ok;c.auth.updateUser=ok;return c};
+ addEventListener('DOMContentLoaded',()=>{const d=document.createElement('div');d.textContent='תצוגה מקדימה של העיצוב החדש · שינויים כאן לא נשמרים';d.style.cssText='position:fixed;top:0;inset-inline:0;z-index:50;background:#f26b1d;color:#fff;text-align:center;font:600 13px Rubik,Arial;padding:5px';document.body.appendChild(d)});
+})();
+</script>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f3f7fa;--card:#fff;--ink:#10283a;--mute:#5b7183;--line:#d9e3ea;--brand:#1d5f8a;--onbrand:#fff;--accent:#e8502e;--ok:#1b7a52;--okbg:#dff3ea;--danger:#d33;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b25;--card:#162a38;--ink:#e8f1f7;--mute:#97aebd;--line:#26414f;--brand:#6fb4dd;--onbrand:#0e1b25;--accent:#ff7a59;--ok:#58d39c;--okbg:#173b2e;--danger:#ff7b72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b25;--card:#162a38;--ink:#e8f1f7;--mute:#97aebd;--line:#26414f;--brand:#6fb4dd;--onbrand:#0e1b25;--accent:#ff7a59;--ok:#58d39c;--okbg:#173b2e;--danger:#ff7b72;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Assistant,"Segoe UI",Arial,sans-serif;line-height:1.5;padding-bottom:84px}
+main,header{max-width:620px;margin:0 auto;padding:0 16px}
+header{padding-top:22px;padding-bottom:6px}
+.hd{display:flex;align-items:center;gap:14px}
+.logo{width:70px;height:70px;flex:none}
+.logo .cv,.logo .mt{fill:var(--brand)}.logo .pg{fill:var(--line)}.logo .sn{fill:#fff}
+.logo .fl{stroke:var(--brand);stroke-width:1.6;stroke-linecap:round;fill:none}
+.logo .rg circle{fill:var(--card);stroke:var(--brand);stroke-width:1}
+h1{font-family:"Secular One",Assistant,Arial,sans-serif;font-size:1.9rem;margin:0;font-weight:400}
+#status{font-size:.78rem;color:var(--mute);margin-top:2px}
+h2{font-size:1rem;margin:22px 0 8px;color:var(--mute);font-weight:500}
+h3{font-size:.95rem;margin:18px 0 4px;color:var(--mute);font-weight:500}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.lesson{display:flex;gap:14px;align-items:flex-start}
+.when{display:flex;flex-direction:column;min-width:66px;border-inline-end:3px solid var(--brand);padding-inline-end:12px}
+.when b{font-size:1.2rem;line-height:1.2}.when span{font-size:.78rem;color:var(--mute)}
+.info{flex:1;min-width:0}.nm{font-weight:700}.sub{font-size:.88rem;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.btn{background:var(--brand);color:var(--onbrand);border:0;border-radius:10px;padding:10px 16px;font-weight:500}
+.btn.full{width:100%;padding:13px;font-size:1.02rem}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 12px;color:var(--mute);font-size:.86rem}
+.ghost.danger{color:var(--danger);border-color:var(--danger)}
+.pill{border-radius:99px;padding:6px 12px;font-size:.86rem;font-weight:500;background:var(--okbg);color:var(--ok)}
+.ibtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.86rem;color:var(--ink);text-decoration:none;background:transparent}
+.ibtn.done{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+.ibtn svg{width:18px;height:18px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}a.btn svg{width:18px;height:18px}
+.trash{position:absolute;inset-block-start:8px;inset-inline-end:8px;background:none;border:0;color:var(--danger);padding:4px;border-radius:8px;font-size:.78rem;line-height:1}
+.trash svg{width:18px;height:18px;display:block}
+.trash.on{background:var(--danger);color:#fff;padding:5px 9px}
+.trash.edit{inset-inline-end:42px;color:var(--mute)}
+.tw .trash{position:static}
+label{display:block;font-size:.86rem;color:var(--mute);margin:10px 0 3px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row>*{min-width:0}
+input[type=date],input[type=time]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:44px}
+@media (max-width:340px){.row{grid-template-columns:minmax(0,1fr)}}
+.ages{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.sess{background:var(--bg);margin-top:8px}.sess .sl{font-size:.9rem}
+.cashline{margin-top:12px;font-size:.95rem}.cashline b{color:var(--accent)}
+#err{color:var(--danger);font-size:.88rem;min-height:1.2em;margin-top:8px}
+.empty{text-align:center;color:var(--mute);padding:28px 8px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.sum .card{margin:0}.sum small{color:var(--mute);display:block;font-size:.82rem}
+.sum b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:1.4rem}.sum .due b{color:var(--accent)}
+.remain{margin-top:12px}
+details summary{cursor:pointer;color:var(--mute);margin:20px 0 8px}
+.seg{display:flex;margin:14px 0 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content}
+.seg button{background:var(--card);border:0;padding:8px 18px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand);font-weight:500}
+.tw{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:.82rem}
+td:last-child{white-space:normal;min-width:120px}
+tbody tr:last-child td{border-bottom:0}
+.tact{display:flex;gap:6px;align-items:center}
+.calhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.calhd b{font-size:1.05rem}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.dow{text-align:center;font-size:.78rem;color:var(--mute)}
+.day{min-height:64px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 3px;display:flex;flex-direction:column;gap:2px;text-align:start;color:var(--ink)}
+.day .dn{font-size:.8rem;font-weight:500}.day.tod .dn{color:var(--accent);font-weight:700}
+.day.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.chip{display:block;background:var(--brand);color:var(--onbrand);border-radius:5px;font-size:.62rem;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-size:.62rem;color:var(--mute)}
+.ent{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.ent summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px}
+.ent summary::-webkit-details-marker{display:none}
+.ent summary span{font-size:.82rem;color:var(--mute)}
+.det{padding:10px 14px 12px;border-top:1px solid var(--line)}
+.det .trash{position:static}
+.nolsn{color:var(--mute);font-size:.88rem;padding:2px 2px 8px}
+.tl{display:grid;margin-top:10px}
+.axis{position:relative}
+.hl{position:absolute;inset-inline-start:0;font-size:.66rem;color:var(--mute)}
+.thd{display:flex;align-items:center;justify-content:center}
+.thd .ghost{padding:2px 4px;font-size:.72rem}
+.thd.tod .ghost{color:var(--accent);border-color:var(--accent)}
+.tbody{position:relative;border-inline-start:1px solid var(--line);background-color:var(--card);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hp) - 1px),var(--line) calc(var(--hp) - 1px),var(--line) var(--hp))}
+.blk{position:absolute;inset-inline:2px;background:var(--brand);color:var(--onbrand);border:0;border-radius:7px;padding:2px 4px;font-size:.66rem;line-height:1.15;overflow:hidden;text-align:start;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.blk span{opacity:.85}.blk.on{outline:3px solid var(--accent)}
+.tl.day .blk{font-size:.88rem;padding:6px 10px;border-radius:9px}
+#toast{position:fixed;inset-inline:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:90%;background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:99px;font-size:.92rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.cmenu{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+#ask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+#ask[hidden]{display:none}
+.askbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:85vh;overflow:auto}
+.ibtn .chk{display:inline-flex}.ibtn .chk svg{width:14px;height:14px}
+.autofill{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;padding:10px 4px;border-radius:10px;color:var(--mute);font-weight:500}
+nav button[aria-current=true]{color:var(--brand);background:var(--bg);font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body.noauth nav{display:none}
+.acctb{margin-inline-start:auto;flex:none;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line);border-radius:99px;color:var(--mute)}
+.acctb svg{width:22px;height:22px}
+.acctb[hidden]{display:none}
+#acctm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+#acctm[hidden]{display:none}
+.stack{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.stack .ghost{padding:10px 12px;font-size:.95rem;text-align:center;margin:0;display:block}
+.linkb{background:none;border:0;color:var(--brand);padding:6px 2px;font-size:.92rem;text-decoration:underline}
+.okmsg{color:var(--ok);font-size:.9rem;margin-top:8px}
+
+/* ---- Design polish (same colors, fonts and logo; softer, clearer) ---- */
+:root{--tint:rgba(29,95,138,.08);--tint2:rgba(29,95,138,.14);--sh:0 1px 2px rgba(16,40,58,.05),0 6px 18px rgba(16,40,58,.06);--okt:rgba(27,122,82,.09);--act:rgba(232,80,46,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tint:rgba(111,180,221,.12);--tint2:rgba(111,180,221,.2);--sh:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.25);--okt:rgba(88,211,156,.1);--act:rgba(255,122,89,.1)}}
+:root[data-theme="dark"]{--tint:rgba(111,180,221,.12);--tint2:rgba(111,180,221,.2);--sh:0 1px 2px rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.25);--okt:rgba(88,211,156,.1);--act:rgba(255,122,89,.1)}
+body{background:linear-gradient(180deg,var(--tint2) 0,var(--bg) 280px) no-repeat,var(--bg);padding-bottom:96px}
+header{padding-top:18px}
+.logo{width:58px;height:58px}
+.ttl{min-width:0}
+h1{font-size:1.75rem;line-height:1.15;color:var(--ink)}
+#hdate{font-size:.88rem;color:var(--mute);margin-top:2px}
+h2{color:var(--ink);font-weight:700;font-size:1.02rem;margin:24px 2px 10px}
+details>summary{font-weight:500}
+.card{border-color:transparent;border-radius:16px;box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px}
+.card.sess{box-shadow:none;border:1px solid var(--line);background:var(--bg)}
+.lesson{gap:14px;align-items:stretch}
+.when{min-width:78px;border:0;background:var(--tint);border-radius:12px;padding:10px 8px;align-items:center;justify-content:center;text-align:center;gap:1px}
+.when b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:1.3rem;color:var(--brand)}
+.nm{font-size:1.04rem}
+.info{padding-inline-end:52px}
+.btn{border-radius:12px;box-shadow:0 2px 8px rgba(29,95,138,.25)}
+.btn.full{border-radius:14px;padding:14px;font-weight:700;font-size:1.05rem}
+.ghost{border-radius:12px}
+.ibtn{border-radius:12px;background:var(--card)}
+input,select,textarea{border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--tint2)}
+.seg{border:0;background:var(--tint);padding:3px;border-radius:12px;gap:2px}
+.seg button{background:transparent;border-radius:9px;padding:7px 16px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(16,40,58,.12)}
+.sum .card{padding:14px 16px}
+.sum .card:first-child{background:var(--okt)}
+.sum .due{background:var(--act)}
+.sum .card:first-child b{color:var(--ok)}
+.tw{border:0;box-shadow:var(--sh);border-radius:16px}
+.ent{border-color:transparent;box-shadow:var(--sh);border-radius:14px}
+.day{border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(16,40,58,.06);border-radius:12px}
+.chip{border-radius:6px;padding:1px 4px}
+.tbody{border-radius:10px}
+.blk{border-radius:9px;box-shadow:0 2px 6px rgba(16,40,58,.18)}
+.empty{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin-top:14px}
+nav{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:.78rem;position:relative}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{background:transparent;color:var(--brand)}
+nav button[aria-current=true] svg{background:var(--tint2);border-radius:10px;padding:3px 14px;box-sizing:content-box}
+nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inline-end:calc(50% - 26px);background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 5px;text-align:center}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+
+/* ---- Payments: collapsed bookings, payments in 4 currencies, summary by month ---- */
+.pay summary b{font-size:1rem}
+.chev{width:20px;height:20px;color:var(--mute);transition:transform .2s;flex:none}
+.pay[open] .chev{transform:rotate(-90deg)}
+.pay .det .acts .trash{position:static}
+.plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.pitem{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.9rem}
+.pitem .sub{font-size:.8rem}
+.pitem .trash{position:static;flex:none}
+.padd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1.2fr);gap:8px;margin-top:6px}
+.padd>*{min-width:0}
+.pprev{font-size:.86rem;color:var(--mute);min-height:1.3em;margin-top:6px}
+.pprev b{color:var(--ink)}
+.mrow{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.mrow:last-child{border-bottom:0}
+.mrow span{color:var(--mute)}
+.mrow b{text-align:end}
+.hours{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hours b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:1.4rem;color:var(--brand)}
+.chkl{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:.95rem;margin:8px 0}
+.chkl input{width:22px;height:22px;flex:none;accent-color:var(--brand)}
+.tfile{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+.tfile label.ghost{display:inline-block;margin:0;cursor:pointer}
+.nt{margin-top:2px}.nt summary{display:inline-block;list-style:none;cursor:pointer;font-size:.78rem;color:var(--brand);text-decoration:underline}.nt summary::-webkit-details-marker{display:none}.nt[open] summary{margin-bottom:2px}.nt div{font-size:.86rem;color:var(--mute);white-space:pre-line}
+.remset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem;color:var(--mute);margin:4px 0 8px}.remset select{width:auto;padding:4px 8px}
+.qbox{position:relative;margin-top:12px}
+.qbox input{width:100%;box-sizing:border-box;padding-inline-end:40px}
+.qx{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);font-size:1rem;padding:6px 8px}
+.qx[hidden],#qlist[hidden],.qadv[hidden]{display:none}
+.qadvb{display:block;margin:6px 2px 0;font-size:.85rem}
+.qadv{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:8px}
+.qadv label{margin:0;font-size:.8rem}.qadv input,.qadv select{width:100%;box-sizing:border-box}
+.qadv .acts{grid-column:1/-1;margin:0}
+.qls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.qd{background:var(--tint2);color:var(--brand);border:0;border-radius:8px;padding:4px 10px;font-size:.82rem;font-weight:600}
+.qd.past{background:var(--bg);color:var(--mute);font-weight:400}
+#calbody{overflow:hidden}#calbody.swl>*{animation:swl .22s ease-out}#calbody.swr>*{animation:swr .22s ease-out}
+/* Computer screens: use more of the width; the bottom menu stays centered instead of stretching edge to edge. */
+@media (min-width:900px){main,header{max-width:1000px;padding:0 28px}nav{padding-inline:max(8px,calc(50% - 320px))}nav button{font-size:.85rem}.askbox{max-width:460px}}
+@media (min-width:900px) and (hover:hover){nav button:hover{color:var(--brand)}}
+@keyframes swl{from{transform:translateX(-24px);opacity:.4}}@keyframes swr{from{transform:translateX(24px);opacity:.4}}
+.chip.off,.blk.off{background:repeating-linear-gradient(135deg,#e7edf2 0 6px,#d6dee5 6px 12px);color:#33475b}
+.blk.off.all{opacity:.85}
+.tfl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%}
+.pkc{font-size:.85rem;padding:6px 10px;margin-top:6px}
+#offl{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:30;text-align:center}
+#offl[hidden]{display:none}
+.facts{margin-top:4px;font-size:.9rem;line-height:1.55;color:var(--ink)}
+.facts span{color:var(--mute)}
+.nt{margin-top:8px}
+.nt summary{display:inline-flex;margin:0;align-items:center;gap:6px;font-size:.82rem;font-weight:500;color:var(--brand);text-decoration:none;background:var(--tint);border-radius:99px;padding:3px 12px}
+.nt summary::after{content:"";width:6px;height:6px;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.nt[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.nt[open] summary{margin:0 0 6px}
+.nt div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem;color:var(--ink);line-height:1.55}
+/* ---- Style C (2026-12-11): blue header with the big day + date, Rubik everywhere, light-blue cards, orange only for what needs attention ---- */
+:root{--bg:#fff;--card:#fff;--ink:#122036;--mute:#66768c;--line:#e1e8f2;--brand:#1546a0;--band:#1546a0;--accent:#f26b1d;--sky:#eaf0fa;--tint:#eaf0fa;--tint2:#d8e4f6;--field:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1626;--card:#132238;--ink:#e8eef7;--mute:#9fb0c6;--line:#24364f;--brand:#8db6f2;--band:#10305f;--accent:#ff9a57;--sky:#16273f;--tint:#1b2f4b;--tint2:#22395a;--field:#0f1c2e}}
+:root[data-theme="dark"]{--bg:#0b1626;--card:#132238;--ink:#e8eef7;--mute:#9fb0c6;--line:#24364f;--brand:#8db6f2;--band:#10305f;--accent:#ff9a57;--sky:#16273f;--tint:#1b2f4b;--tint2:#22395a;--field:#0f1c2e}
+body{font-family:Rubik,Assistant,Arial,sans-serif;background:var(--bg);font-size:16px}
+header{max-width:none;margin:0;background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,calc(50% - 294px)) 44px}
+.hd{position:relative;align-items:flex-end;gap:12px}
+.logo{display:none}
+.ttl{flex:1;min-width:0}
+h1{font-family:inherit;font-weight:800;font-size:2.15rem;line-height:.98;letter-spacing:-.02em;color:#fff;margin:0}
+body.noauth h1{font-size:2rem}
+#hdate{color:rgba(255,255,255,.85);font-size:.9rem;font-weight:500;margin-top:10px}
+.acctb{position:absolute;top:0;inset-inline-end:0;margin:0;border-color:rgba(255,255,255,.4);color:#fff;background:transparent}
+.acctb:hover{background:rgba(255,255,255,.12)}
+main{position:relative;background:var(--bg);border-radius:26px 26px 0 0;margin-top:-24px;padding-top:8px}
+h2{font-family:inherit;font-weight:700;font-size:.92rem;color:var(--brand);margin:22px 4px 8px}
+details>summary{font-weight:500}
+.card{border:0;border-radius:18px;background:var(--sky);box-shadow:none;padding:14px 16px}
+.card.sess{background:var(--card);border:1px solid var(--line)}
+.ent,.tw,.empty{border:0;background:var(--sky);box-shadow:none;border-radius:18px}
+.lesson{align-items:flex-start;gap:14px}
+.when{background:transparent;padding:0;min-width:70px;align-items:flex-start;text-align:start;justify-content:flex-start;border:0;gap:0}
+.when b{font-family:inherit;font-weight:800;font-size:1.5rem;line-height:1.1;color:var(--brand);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.when span{font-size:.78rem}
+.lesson .when{min-height:0}
+.nm{font-weight:700;font-size:1.05rem}
+.sum b,.hours b{font-family:inherit;font-weight:800}
+.btn{background:var(--brand);color:#fff;border-radius:14px;font-weight:600;box-shadow:none}
+.btn:hover{background:color-mix(in srgb,var(--brand) 85%,#000)}
+.btn.full{border-radius:16px;padding:14px;font-weight:700;font-size:1.02rem}
+.ghost,.ibtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:500}
+.ghost:hover,.ibtn:hover{border-color:var(--brand)}
+.ghost.danger{color:var(--danger)}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--tint2)}
+.qbox input{background:var(--sky);border-color:transparent}
+.seg{background:var(--sky);border:0;border-radius:12px;padding:3px}
+.seg button{background:transparent;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:none}
+.day{background:var(--sky);border:0;box-shadow:none;border-radius:12px}
+.day.sel{box-shadow:0 0 0 2px var(--brand)}
+.chip,.blk{background:var(--brand);color:#fff}
+.blk{box-shadow:none}
+.tbody{background-color:var(--card)}
+.nt summary{background:var(--card);color:var(--brand)}
+.nt div{background:var(--card);border-color:var(--line)}
+.pill{background:var(--tint);color:var(--brand)}
+.qd{background:var(--card)}
+nav{background:color-mix(in srgb,var(--card) 92%,transparent)}
+nav button{font-weight:500}
+nav button[aria-current=true]{color:var(--brand);font-weight:700}
+nav button[aria-current=true] svg{background:var(--tint)}
+@media (min-width:900px){header{padding-inline:max(28px,calc(50% - 472px));padding-top:28px}h1{font-size:2.6rem}.btn.full{width:auto;padding:12px 30px}}
+/* Icon buttons: round edit/delete, search with a drawn icon, a filter button beside it, pill actions */
+.trash{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card);color:var(--mute);padding:0;inset-block-start:12px;inset-inline-end:12px;transition:color .15s,background .15s}
+.trash svg{width:17px;height:17px}
+.trash:hover{color:var(--danger)}
+.trash.edit{inset-inline-end:52px}
+.trash.edit:hover{color:var(--brand)}
+.trash.on{width:auto;border-radius:99px;padding:0 12px;background:var(--danger);color:#fff;font-size:.8rem}
+.det .trash,.tw .trash,.pay .det .acts .trash{background:var(--sky)}
+.info{padding-inline-end:0}.lesson .nm{padding-inline-end:84px;min-height:30px}
+.qrow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.qrow .qbox{flex:1;margin:0}
+.qi{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);display:flex;color:var(--mute);pointer-events:none}
+.qi svg{width:19px;height:19px}
+.qbox input{padding-inline-start:44px}
+.qadvb{display:inline-flex;align-items:center;gap:6px;margin:0;background:var(--sky);color:var(--brand);border:0;border-radius:12px;padding:0 16px;font-weight:600;font-size:.92rem;text-decoration:none}
+.qadvb svg{width:19px;height:19px}
+.qadvb.on{background:var(--brand);color:#fff}
+.ibtn{border-radius:99px;padding:7px 14px;gap:7px;font-weight:500;font-size:.88rem}
+.ibtn svg{width:18px;height:18px}
+.ibtn[data-act=cal]>svg{color:var(--brand)}
+a.ibtn:not([data-act]) svg{color:#1fa855}
+.ibtn .chk svg{width:14px;height:14px;color:var(--ok)}
+.nt summary svg{width:15px;height:15px}
+.pkc svg{width:17px;height:17px;vertical-align:-3px}
+#acctm label[for=myname]{margin-top:14px}
+/* Mountains in the header band */
+header{position:relative;overflow:hidden}
+.mtn{position:absolute;inset-inline:0;bottom:18px;width:100%;height:84px;pointer-events:none}
+.hd{z-index:1}
+/* Customer initial */
+.av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:.85rem;font-weight:700;color:#fff;margin-inline-end:8px;vertical-align:middle;flex:none}
+.av0{background:#1546a0}.av1{background:#2f6fd6}.av2{background:#0e3577}.av3{background:#5b8fe0}
+.lesson .nm{display:flex;align-items:center}
+/* Payment status tag */
+.ptag{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:600;padding:3px 11px;border-radius:99px}
+.ptag.ok{background:var(--okbg);color:var(--ok)}
+.ptag.wait{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.ptag.dep{background:var(--card);color:var(--brand)}
+/* Next lesson */
+.nextc{margin-top:14px;background:var(--brand);color:#fff;border-radius:20px;padding:14px 16px}
+.nx-top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;opacity:.9}
+.nx-top b{background:var(--accent);color:#fff;border-radius:99px;padding:3px 11px;font-size:.82rem;font-weight:700}
+.nx-main{display:flex;align-items:center;gap:12px;margin-top:10px}
+.nx-main .av{width:42px;height:42px;font-size:1.1rem;margin:0;background:#fff;color:var(--brand)}
+.nx-txt{flex:1;min-width:0}
+.nx-n{font-weight:700;font-size:1.15rem}
+.nx-s{font-size:.88rem;opacity:.85}
+.nx-wa{width:44px;height:44px;border-radius:50%;background:#fff;color:#1fa855;display:flex;align-items:center;justify-content:center;flex:none}
+.nx-wa svg{width:22px;height:22px}
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 12px}
+.eart{width:150px;height:auto}
+/* Small motion: press feedback, toast slides up, the chosen tab icon pops */
+@media (prefers-reduced-motion:no-preference){
+button:not(.qx),.ibtn,a.btn,.nx-wa{transition:transform .12s ease,background .15s,color .15s,border-color .15s}
+button:not(.qx):active,.ibtn:active,a.btn:active,.nx-wa:active{transform:scale(.96)}
+#toast{transform:translateY(12px);transition:opacity .2s,transform .25s ease-out}
+#toast.show{transform:none}
+nav button[aria-current=true] svg{animation:navpop .32s ease-out}
+.nextc{animation:rise .35s ease-out}
+}
+@keyframes navpop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+</style>
+</head>
+<body>
+<header>
+<svg class="mtn" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V58l46-28 30 18 56-42 44 32 30-14 62 40 36-20 42 22 54-30V90z" fill="#fff" opacity=".09"/><path d="M132 6l-15 11 9-1 6 6 6-8 9 4zM286 24l-11 9 7-1 4 4 5-6 7 3z" fill="#fff" opacity=".22"/><path d="M0 90V74l58-22 48 16 66-30 54 28 50-14 58 20 66-18V90z" fill="#fff" opacity=".13"/></svg>
+
+<div class="hd"><svg class="logo" viewBox="10 10 46 52" aria-hidden="true"><rect class="cv" x="15" y="14" width="36" height="46" rx="6"/><rect class="pg" x="20" y="19" width="26" height="36" rx="3"/><path class="fl" d="M40 22v10M35 27h10M36.5 23.5l7 7M43.5 23.5l-7 7"/><path class="mt" d="M21 51 L29.5 34 L34.5 42 L38 37.5 L45 51 Z"/><path class="sn" d="M29.5 34 L32 38 L30.5 37.2 L29.5 39 L28.3 37.3 L26.8 39.1 Z"/><g class="rg"><circle cx="15" cy="26" r="2.3"/><circle cx="15" cy="37" r="2.3"/><circle cx="15" cy="48" r="2.3"/></g></svg><div class="ttl"><h1 id="htitle">יומן שיעורי סקי</h1><div id="hdate"></div></div><button class="acctb" id="acct" data-act="acct" aria-label="החשבון שלי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
+</header>
+<main id="main"></main>
+<div id="offl" hidden><div class="askbox"><p class="nm">אין חיבור לאינטרנט</p><p class="sub">היומן עובד רק עם אינטרנט, כדי שתמיד תראה את הנתונים העדכניים. כשהחיבור יחזור הוא ייפתח שוב לבד.</p><div class="acts" style="justify-content:center"><button class="btn" data-act="retry">לנסות שוב</button></div></div></div>
+<div id="toast" role="status"></div>
+<div id="ask" hidden><div class="askbox"><div id="askq"><p id="asktxt" class="nm"></p><p class="sub">כן: ימחק כאן, ואראה לך קישורים לימים של האירועים ב-Google Calendar כדי שתמחק אותם שם. לא: ימחק רק כאן.</p><div class="acts"><button class="btn" data-act="askYes">כן</button><button class="ghost" data-act="askNo">לא</button><button class="ghost" data-act="askCancel">ביטול</button></div></div><div id="askl" hidden><p class="nm">למחיקה ב-Google Calendar</p><p class="sub">לחץ על כל יום, מצא את האירוע של <span id="askname"></span> ומחק אותו.</p><div id="asklist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askc" hidden><p class="nm">לעדכן גם ב-Google Calendar</p><p class="sub">שיעור של <span id="askcname"></span> כבר היה ביומן, והמועד שלו השתנה. היומן לא מתעדכן לבד: מחק שם את האירוע הישן והוסף את החדש.</p><div id="askclist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div></div></div>
+<div id="acctm" hidden><div class="askbox"><p class="nm" style="margin:0">החשבון שלי</p><p class="sub" id="acctmail" dir="ltr" style="text-align:start;margin:4px 0 0"></p><label for="myname">השם שלי (מופיע למעלה ביומן)</label><input id="myname" type="text" autocomplete="name" placeholder="למשל: שירה כהן"><div class="stack"><button class="ghost" data-act="exp">שמירת גיבוי לקובץ</button><label class="ghost" style="color:var(--mute)">ייבוא נתונים מקובץ גיבוי<input type="file" id="impf" accept=".json,application/json" hidden></label><div id="impq"></div><button class="ghost danger" data-act="logout">יציאה מהחשבון</button><button class="btn" data-act="acctClose">סגירה</button></div></div></div>
+<nav>
+<button data-act="tab" data-id="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>שיעורים</span></button>
+<button data-act="tab" data-id="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>יומן</span></button>
+<button data-act="tab" data-id="remind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>תזכורות</span></button>
+<button data-act="tab" data-id="pay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></svg><span>תשלומים</span></button>
+</nav>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let S={bookings:[],lessons:[]},tab='lessons',adding=false,editId=null,calD=null,calV='month',calSel=null,calMenu=null,confirmId=null,docRef=null,timer,view=(()=>{try{return localStorage.getItem('ski-view')||'cards'}catch(e){return 'cards'}})();
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const addD=(d,n)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv-SE')};
+const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
+const fmtS=d=>new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+const money=(n,c)=>(c||'€')+(+n||0).toLocaleString('he-IL',{maximumFractionDigits:2});
+const first=n=>(n||'').trim().split(/\s+/)[0];
+const hh=t=>t.endsWith(':00')?String(+t.slice(0,2)):t;
+const dh=h=>h===1?'שעה':h===2?'שעתיים':h+' שעות';
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const autoDur=(s,e)=>{let h=(mins(e)-mins(s))/60;if(h>=5)h-=1;return Math.min(6,Math.max(1,Math.round(h)))};
+const cmp=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
+const bOf=l=>S.bookings.find(b=>b.id===l.bid)||{};
+const setStatus=t=>{const o=$('#toast');o.textContent=t;o.className='show';clearTimeout(setStatus.t);setStatus.t=setTimeout(()=>{o.className=''},2200)};
+const err=m=>{const e=$('#err');if(e)e.textContent=m};
+const DEP=['ממתין','שולם','הועבר לשירה לב'];
+// Experience: a choice (first time / previous experience) + optional details. b.exp keeps the combined text for every display.
+const EXP1='גולש בפעם הראשונה',EXP1P='גולשים בפעם הראשונה',EXP2='עם ניסיון קודם',EXP_OLD={'פעם ראשונה':EXP1,'ניסיון קודם':EXP2,'נסיון קודם':EXP2,'עם נסיון קודם':EXP2};
+const expJoin=(t,d)=>t?(t===EXP2&&d?t+' ('+d+')':t):'';
+// Shown text: the first-time choice is stored in singular; with 2+ students it reads in plural.
+const expTxt=b=>{const x=b.exp||'',n=b.n||(b.ages||[]).filter(Boolean).length||1;return n>1?x.replace(EXP1,EXP1P):x};
+const expSplit=b=>{if(b.expT!=null)return [EXP_OLD[b.expT]||b.expT,(b.expD||'').replace(/נסיון/g,'ניסיון')];const x=(b.exp||'').trim().replace(/נסיון/g,'ניסיון');if(!x)return ['',''];if(/ראשונ|מתחיל|אין ניסיון|ללא ניסיון|בלי ניסיון/.test(x))return [EXP1,''];if(/^(יש ניסיון|ניסיון קודם|ניסיון|עם ניסיון|עם ניסיון קודם)$/.test(x))return [EXP2,''];return [EXP2,x]};
+const mig=()=>{S.blocks=S.blocks||[];S.bookings.forEach(b=>{if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
+// ---- Cash payments in 4 currencies. Each payment keeps the day's rates (units per 1 euro), so its euro value never changes later.
+// p = {id, a: amount, c: 'EUR'|'USD'|'GEL'|'ILS', d: payment date, r: {USD,GEL,ILS}, rd: date of the rate}
+const CUR={EUR:'€',USD:'$',GEL:'₾',ILS:'₪'},CODES=['EUR','USD','GEL','ILS'];
+const symCode=s=>s==='₪'?'ILS':'EUR';
+const r2=n=>Math.round(n*100)/100;
+const pEur=p=>p.c==='EUR'?+p.a:(p.r&&p.r[p.c]?p.a/p.r[p.c]:0);
+const pIn=(p,sym)=>{const code=symCode(sym);if(p.c===code)return +p.a;const e=pEur(p);return code==='EUR'?e:e*((p.r&&p.r.ILS)||0)};
+// Tips are kept with the payments (p.tip=true) but never count toward the lesson price.
+const paysOf=b=>(b.pays||[]).filter(p=>!p.tip).reduce((s,p)=>s+pIn(p,b.cur),0);
+const tfsOf=b=>b.tfs||(b.tf?[b.tf]:[]);
+const remDays=()=>+((S.set||{}).remDays)||2;
+const daysTxt=n=>n===1?'יום':n===2?'יומיים':n+' ימים';
+const RATES={};
+// Free daily rates (no key). Today = latest; an earlier day = that day's rates. Second address is the same data from a backup host.
+async function getRates(d){
+ const k=d>=today()?'latest':d;if(RATES[k])return RATES[k];
+ const urls=['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+k+'/v1/currencies/eur.min.json','https://'+k+'.currency-api.pages.dev/v1/currencies/eur.min.json'];
+ for(const u of urls){try{const j=await(await fetch(u)).json(),e=j&&j.eur;if(e&&e.usd&&e.gel&&e.ils)return RATES[k]={USD:e.usd,GEL:e.gel,ILS:e.ils,d:j.date}}catch(e){}}
+ throw new Error('rates');
+}
+const num=n=>(+n||0).toLocaleString('he-IL',{maximumFractionDigits:2});
+const rateTxt=(c,r)=>c==='EUR'?'':'שער: 1€ = '+num(r2(r[c]))+CUR[c];
+// Icons: one line set (rounded 1.8 strokes); WhatsApp keeps its own glyph, coloured by CSS.
+const icoCal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18M12 13.5v5M9.5 16h5"/></svg>';
+const icoWa='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.2-.2-.5-.3z"/></svg>';
+const icoDel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7M6 6.5l.9 12.6c.1 1.1 1 1.9 2 1.9h6.2c1 0 1.9-.8 2-1.9L18 6.5M10 10.5v6M14 10.5v6"/></svg>';
+const icoSearch='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/></svg>';
+const icoFilter='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+const icoNote='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M14.5 3.5V8.5h5M7.5 12.5h8M7.5 16h5"/></svg>';
+const icoContact='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="12" cy="10" r="3"/><path d="M7 18.5c.8-2.2 2.7-3.5 5-3.5s4.2 1.3 5 3.5"/></svg>';
+
+// ---- Supabase (sync + login). The anon key is public by design; Row Level Security keeps each user's data private.
+const SB_URL='https://ozlagfemqjtcdlbowaje.supabase.co',SB_KEY='sb_publishable_GAh3ymZorb4lxMFwK-iMeA_NxHSzdm3';
+const sb=(window.supabase&&!SB_URL.startsWith('__'))?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let user=null,authReady=!sb,authMode='in',authEmail='',authMsg='',recovery=false,impData=null;
+const LK=()=>'ski-diary-v2:'+(user?user.id:'local');
+const keepLocal=()=>{try{localStorage.setItem(LK(),JSON.stringify(S))}catch(e){}};
+
+// ---- Sync: merge item by item, so two devices never erase each other's changes.
+// Every booking/lesson carries u = when it last changed on any device; deletions are kept in S.del ("kind:id" -> time).
+// When two copies meet, each booking and lesson keeps its newest version; a deletion wins over older versions.
+let dirty=false,saving=false,prev={},chain=0;
+// blocks = calendar blocks (break / day off / other event). S.set = the user's settings (e.g. reminder days), synced like tpl.
+const KINDS=['bookings','lessons','blocks'];
+const sig=x=>JSON.stringify(Object.assign({},x,{u:0}));
+const snap=s=>{const o={tpl:s.tpl||'',set:st(s.set||{})};KINDS.forEach(k=>(s[k]||[]).forEach(x=>{o[k+':'+x.id]=sig(x)}));return o};
+function stamp(){
+ const now=Date.now(),seen={};S.del=S.del||{};
+ KINDS.forEach(k=>(S[k]||[]).forEach(x=>{const key=k+':'+x.id;seen[key]=1;if(prev[key]!==sig(x))x.u=now}));
+ Object.keys(prev).forEach(key=>{if(key!=='tpl'&&key!=='set'&&!seen[key])S.del[key]=now});
+ if((S.tpl||'')!==prev.tpl)S.tplU=now;
+ if(st(S.set||{})!==prev.set)S.setU=now;
+ const old=now-180*864e5;Object.keys(S.del).forEach(k=>{if(S.del[k]<old)delete S.del[k]});
+ prev=snap(S);
+}
+function merge(a,b){
+ const del=Object.assign({},b.del||{});Object.entries(a.del||{}).forEach(([k,t])=>{if(!(del[k]>=t))del[k]=t});
+ const m={del};
+ KINDS.forEach(k=>{const by={};(b[k]||[]).forEach(x=>{by[x.id]=x});(a[k]||[]).forEach(x=>{const y=by[x.id];if(!y||(x.u||0)>=(y.u||0))by[x.id]=x});
+  m[k]=Object.values(by).filter(x=>!(del[k+':'+x.id]>=(x.u||0)))});
+ const at=a.tplU||0,bt=b.tplU||0;m.tpl=at>=bt?(a.tpl||''):(b.tpl||'');m.tplU=Math.max(at,bt);
+ const as=a.setU||0,bs=b.setU||0;m.set=as>=bs?(a.set||{}):(b.set||{});m.setU=Math.max(as,bs);
+ m.ts=Math.max(a.ts||0,b.ts||0);
+ return m;
+}
+// Key order does not matter here: the cloud (Postgres jsonb) returns object keys in its own order, so a plain
+// JSON.stringify saw a "difference" on every read and saved again and again in a loop.
+const st=v=>Array.isArray(v)?'['+v.map(st).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+st(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const canon=s=>st([KINDS.map(k=>(s[k]||[]).slice().sort((x,y)=>x.id<y.id?-1:1)),Object.keys(s.del||{}).sort().map(k=>k+s.del[k]),s.tpl||'',s.set||{}]);
+// Bring the cloud copy in. Returns true if anything on this device changed.
+function absorb(d){
+ if(!(d&&d.bookings))return false;
+ const M=merge(S,d),changed=canon(M)!==canon(S);
+ if(changed){S=M;mig();prev=snap(S);keepLocal()}
+ if(canon(M)!==canon(d))dirty=true;
+ return changed;
+}
+async function fetchCloud(){const{data,error}=await sb.from('diaries').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;return data&&data.data}
+function save(){
+ stamp();
+ S.ts=Date.now();
+ keepLocal();
+ dirty=true;
+ if(user)flush();else setStatus('נשמר במכשיר הזה בלבד');
+}
+// Read the cloud copy, merge, then write the merged copy back.
+// Skips the write when the cloud already holds exactly this content.
+async function push(){const d=await fetchCloud(),ch=absorb(d);if(d&&d.bookings&&canon(S)===canon(d)){dirty=false;return ch}S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;return ch}
+async function flush(){
+ if(saving||!dirty||!user)return;
+ saving=true;dirty=false;
+ let ok=false,ch=false;try{ch=await push();ok=true}catch(e){}
+ saving=false;
+ // Safety net: at most 5 saves in a row, then wait 30 seconds, so a loop can never run every second again.
+ if(ok){if(ch&&!adding&&!editId)render();if(dirty){if(++chain<5)flush();else{chain=0;setTimeout(flush,30000)}}else chain=0}
+ else{dirty=true;setStatus(navigator.onLine?'השמירה נכשלה, מנסה שוב…':'אין חיבור לאינטרנט, השינוי יישמר כשהחיבור יחזור');setTimeout(flush,3000)}
+}
+async function pull(){
+ const d=await fetchCloud();
+ if(d&&d.bookings)return absorb(d);
+ if(S.lessons.length||S.bookings.length)dirty=true;
+ return false;
+}
+// Daily backup copy in its own table, one per day, kept forever.
+async function backup(){
+ try{
+  if(!S.bookings.length)return;
+  const t=today(),{data:have}=await sb.from('diary_backups').select('day').eq('user_id',user.id).eq('day',t);
+  if(have&&have.length)return;
+  await sb.from('diary_backups').insert({user_id:user.id,day:t,data:S});
+ }catch(e){}
+}
+async function start(u){
+ user=u;S={bookings:[],lessons:[]};dirty=false;
+ try{const c=localStorage.getItem(LK());if(c)S=JSON.parse(c)}catch(e){}
+ if(!S.bookings)S={bookings:[],lessons:[]};
+ mig();prev=snap(S);tab='lessons';adding=false;editId=null;calD=null;calSel=null;confirmId=null;
+ await load();
+}
+// Online only: the diary is shown only after the cloud copy is read. Without internet a full-screen notice covers the app.
+// (This device's copy is kept only so unsent changes are not lost; it is never shown on its own.)
+let loaded=false,netErr=false;
+async function load(){
+ loaded=false;netErr=false;render();
+ try{await pull();loaded=true;if(dirty)flush();backup()}catch(e){netErr=true}
+ if(!adding&&!editId&&!recovery)render();else updNet();
+}
+const updNet=()=>{const o=$('#offl');if(o)o.hidden=!(user&&!recovery&&(netErr||!navigator.onLine))};
+addEventListener('offline',updNet);
+addEventListener('online',()=>{updNet();if(user&&!recovery){if(!loaded)load();else{dirty=true;flush();pull().then(ch=>{if(ch&&!adding&&!editId)render()}).catch(()=>{})}}});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){dirty=true;flush()}
+ else if(user&&!recovery&&!loaded)load();
+ else if(user&&!recovery&&!dirty&&!saving)pull().then(ch=>{if(dirty)flush();if(ch&&!adding&&!editId)render()}).catch(()=>{});
+});
+addEventListener('pagehide',()=>{dirty=true;flush()});
+
+// ---- Login screen
+function vAuth(){
+ if(!sb)return '<div class="card" style="margin-top:16px"><div class="nm">האפליקציה עוד לא מחוברת לשמירה בענן.</div></div>';
+ if(recovery)return `<form class="card" id="authf" style="margin-top:16px"><div class="nm">סיסמה חדשה</div><label for="a-pass">סיסמה חדשה (6 תווים לפחות)</label><input id="a-pass" type="password" autocomplete="new-password" dir="ltr"><div id="err"></div><div class="acts"><button class="btn full" type="submit">שמירת הסיסמה</button></div></form>`;
+ const m=authMode,T={in:['כניסה','כניסה'],up:['משתמש חדש','יצירת משתמש'],forgot:['איפוס סיסמה','שליחת קישור לאיפוס']}[m];
+ return `<form class="card" id="authf" style="margin-top:16px"><div class="nm">${T[0]}</div>
+<label for="a-email">אימייל</label><input id="a-email" type="email" inputmode="email" autocomplete="username" dir="ltr" value="${esc(authEmail)}">
+${m!=='forgot'?`<label for="a-pass">סיסמה${m==='up'?' (6 תווים לפחות)':''}</label><input id="a-pass" type="password" autocomplete="${m==='up'?'new-password':'current-password'}" dir="ltr">`:''}
+<div id="err"></div>${authMsg?`<div class="okmsg">${esc(authMsg)}</div>`:''}
+<div class="acts"><button class="btn full" type="submit" id="authbtn">${T[1]}</button></div>
+<div class="acts" style="justify-content:space-between">${m==='in'?'<button type="button" class="linkb" data-act="authMode" data-id="up">משתמש חדש? הרשמה</button><button type="button" class="linkb" data-act="authMode" data-id="forgot">שכחת סיסמה?</button>':'<button type="button" class="linkb" data-act="authMode" data-id="in">יש לך כבר משתמש? כניסה</button>'}</div></form>`;
+}
+const keepEmail=()=>{const e=$('#a-email');if(e)authEmail=e.value.trim()};
+async function authGo(){
+ keepEmail();authMsg='';
+ const em=authEmail,pw=($('#a-pass')||{}).value||'',btn=$('#authf [type=submit]');
+ if(!recovery&&!em){err('חסר אימייל');return}
+ if((recovery||authMode==='up')&&pw.length<6){err('הסיסמה צריכה להיות 6 תווים לפחות');return}
+ if(authMode==='in'&&!recovery&&!pw){err('חסרה סיסמה');return}
+ if(btn)btn.disabled=true;err('');
+ const back=location.origin+location.pathname;
+ try{
+  if(recovery){const{error}=await sb.auth.updateUser({password:pw});if(error)throw error;recovery=false;history.replaceState(null,'',location.pathname);start(user);return}
+  if(authMode==='in'){const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;return}
+  if(authMode==='up'){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});if(error)throw error;if(!data.session){authMode='in';authMsg='נשלח אליך מייל לאישור. אחרי האישור אפשר להיכנס.';render()}return}
+  const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});if(error)throw error;
+  authMode='in';authMsg='נשלח מייל עם קישור לאיפוס הסיסמה.';render();
+ }catch(e){
+  const m=String(e&&e.message||'');
+  err(/invalid login/i.test(m)?'אימייל או סיסמה לא נכונים':/already registered/i.test(m)?'כבר יש משתמש עם האימייל הזה. אפשר להיכנס.':/not confirmed/i.test(m)?'צריך קודם לאשר את המייל ששלחנו.':/rate limit|seconds/i.test(m)?'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.':/fetch|network/i.test(m)?'אין חיבור לאינטרנט.':'משהו השתבש, נסה שוב.');
+  if(btn)btn.disabled=false;
+ }
+}
+document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();authGo()}});
+
+// ---- Account window: backup file, import, sign out
+function openAcct(){$('#acctmail').textContent=user?user.email:'';$('#myname').value=(S.set||{}).name||'';$('#impq').innerHTML='';impData=null;$('#acctm').hidden=false}
+function exportFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-diary-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function readImp(f){
+ if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.bookings)||!Array.isArray(d.lessons))throw 0;impData=d;$('#impq').innerHTML=`<div class="sub">בקובץ ${d.bookings.length} הזמנות ו-${d.lessons.length} שיעורים. להחליף בהם את הנתונים שיש כאן עכשיו?</div><div class="acts"><button class="btn" data-act="impYes">כן, להחליף</button><button class="ghost" data-act="impNo">ביטול</button></div>`}catch(e){$('#impq').innerHTML='<div class="sub" style="color:var(--danger)">זה לא קובץ גיבוי של היומן.</div>'}$('#impf').value=''};
+ r.readAsText(f);
+}
+async function logout(){
+ if(dirty){try{await push();dirty=false}catch(e){}}
+ await sb.auth.signOut().catch(()=>{});
+ user=null;S={bookings:[],lessons:[]};$('#acctm').hidden=true;authMode='in';authMsg='';render();
+}
+const agesTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [n>1?n+' תלמידים':'',a.length?(a.length>1?'גילאים ':'גיל ')+a.join(', '):''].filter(Boolean).join(', ')};
+const dayUrl=l=>{const[y,m,d]=l.date.split('-').map(Number);return 'https://calendar.google.com/calendar/r/day/'+y+'/'+m+'/'+d};
+const depTxt=b=>b.dep?money(b.dep,b.cur)+' ('+b.depSt+')':'ללא';
+const calDesc=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return ['מספר גולשים: '+n,a.length?'גילאים: '+a.join(', '):'',b.exp?'ניסיון: '+expTxt(b):'','מחיר: '+money(b.total,b.cur),'מקדמה: '+depTxt(b),'נשאר לתשלום במזומן: '+money(remOf(b),b.cur),b.phone?'טלפון: '+b.phone:'',b.note?'הערות: '+b.note:''].filter(Boolean).join('\n')};
+const calUrl=l=>{const b=bOf(l),z=(d,t)=>{const[y,mo,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return new Date(Date.UTC(y,mo-1,da,h-4,mi)).toISOString().replace(/[-:]|\.\d{3}/g,'')};return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(b.name)+'&dates='+z(l.date,l.start)+'/'+z(l.date,l.end)+'&location='+encodeURIComponent('Gudauri, Georgia')+'&details='+encodeURIComponent(calDesc(b))};
+const waNum=b=>{let p=(b.phone||'').replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='972'+p.slice(1);return p};
+// Reminder message: each user writes their own (saved as S.tpl, synced). Placeholders are filled per lesson.
+// {תאריכים ושעות} expands to every upcoming lesson of the booking, one per line (the reminder is sent once, before the first lesson).
+const DEF_TPL='היי {שם}! ⛷️\nתזכורת לגבי הסקי בגודאורי:\n{תאריכים ושעות}\n\nנתראה על השלג! אם משהו משתנה, אפשר לכתוב לי כאן.';
+const TPL_KEYS=[['{שם}','שם המזמין'],['{תאריכים ושעות}','תאריכים ושעות'],['{משתתפים}','משתתפים, גילאים וניסיון'],['{נשאר לתשלום}','נשאר לתשלום במזומן']];
+// {משתתפים}: "משתתף אחד בגיל 10, יש ניסיון" / "2 משתתפים בגילאים 23, 30, פעם ראשונה"
+const peopleTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [(n===1?'משתתף אחד':n+' משתתפים')+(a.length?(a.length>1?' בגילאים ':' בגיל ')+a.join(', '):''),expTxt(b)].filter(Boolean).join(', ')};
+const lessonsTxt=l=>{const L=S.lessons.filter(x=>x.bid===l.bid&&x.date>=today()).sort(cmp),A=L.length?L:[l],ln=x=>fmtD(x.date)+', '+x.start+'–'+x.end;return A.length===1?ln(A[0]):A.map(x=>'• '+ln(x)).join('\n')};
+const remMsg=l=>{const b=bOf(l);return (S.tpl||DEF_TPL).split('{שם}').join(first(b.name)).split('{תאריכים ושעות}').join(lessonsTxt(l)).split('{משתתפים}').join(peopleTxt(b)).split('{נשאר לתשלום}').join(money(remOf(b),b.cur)).split('{תאריך}').join(fmtD(l.date)).split('{שעה}').join(l.start).split('{סיום}').join(l.end)};
+const waUrl=l=>waLink(waNum(bOf(l)),remMsg(l));
+const icoOk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const waLink=(p,m)=>'https://wa.me/'+p+(m?'?text='+encodeURIComponent(m):'');
+const act=(l,c)=>{const p=waNum(bOf(l));return `<a class="ibtn" data-act="cal" data-id="${l.id}" href="${l.cal?dayUrl(l):calUrl(l)}" target="_blank" rel="noopener" title="${l.cal?'פתיחה ב-Google Calendar':'הוספה ל-Google Calendar'}" aria-label="${l.cal?'פתיחה ב-Google Calendar':'הוספה ל-Google Calendar'}">${l.cal?'<span class="chk">'+icoOk+'</span>':''}${icoCal}${c?'':' יומן'}</a>${p?`<a class="ibtn" href="${waLink(p,'')}" target="_blank" rel="noopener" title="וואטסאפ" aria-label="וואטסאפ">${icoWa}${c?'':' וואטסאפ'}</a>`:''}`};
+const icoEdit='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.8a2.3 2.3 0 0 1 3.3 3.3L8 18.9l-4.5 1.2 1.2-4.5z"/><path d="m14.5 5.8 3.3 3.3"/></svg>';
+const edt=id=>`<button class="trash edit" data-act="edit" data-id="${id}" aria-label="עריכה">${icoEdit}</button>`;
+const del=(id,a)=>`<button class="trash${confirmId===id?' on':''}" data-act="${a}" data-id="${id}" aria-label="מחיקה">${confirmId===id?'למחוק?':icoDel}</button>`;
+
+// Notes stay closed (one small line) and open on tap, so they don't take room on the main page.
+const noteB=b=>b.note?`<details class="nt"><summary>${icoNote}הערות</summary><div>${esc(b.note)}</div></details>`:'';
+// Booking facts as short "label: value" lines (students, ages, experience) instead of one comma sentence.
+const facts=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1,r=[];if(n>1)r.push(['גולשים',n]);if(a.length)r.push([a.length>1?'גילאים':'גיל',a.length>1?a.slice(0,-1).join(', ')+' ו־'+a[a.length-1]:a[0]]);if(b.exp)r.push(['ניסיון',expTxt(b)]);
+ return r.length?`<div class="facts">${r.map(([k,v])=>`<div><span>${k}:</span> ${esc(v)}</div>`).join('')}</div>`:''};
+// Round initial for each customer (4 shades of blue, chosen from the name so it stays the same).
+const avatar=n=>{const s=String(n||'').trim(),c=s?[...s][0]:'?';let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%4;return `<span class="av av${h}" aria-hidden="true">${esc(c)}</span>`};
+// Payment status on the card: paid in full / deposit waiting / deposit paid.
+const payTag=b=>{if(!(+b.total))return '';if(remOf(b)===0)return '<span class="ptag ok">שולם במלואו</span>';if(+b.dep&&b.depSt==='ממתין')return '<span class="ptag wait">ממתין למקדמה</span>';if(+b.dep)return '<span class="ptag dep">מקדמה שולמה</span>';return ''};
+// "Next lesson" card at the top of the lessons tab, with how long until it starts.
+function nextHtml(){
+ const now=new Date(),t=today(),nm=now.getHours()*60+now.getMinutes(),l=S.lessons.filter(x=>x.date>t||(x.date===t&&mins(x.end)>nm)).sort(cmp)[0];if(!l)return '';
+ const b=bOf(l),p=waNum(b);let w;
+ if(l.date===t){const d=mins(l.start)-nm;w=d<=0?'עכשיו בשיעור':d<60?'בעוד '+d+' דקות':d<90?'בעוד כשעה':'בעוד כ־'+Math.round(d/60)+' שעות'}
+ else{const dd=Math.round((new Date(l.date+'T00:00')-new Date(t+'T00:00'))/864e5);w=dd===1?'מחר':dd<7?'בעוד '+dd+' ימים':fmtS(l.date)}
+ return `<div class="nextc"><div class="nx-top"><span>השיעור הבא</span><b>${w}</b></div><div class="nx-main">${avatar(b.name)}<div class="nx-txt"><div class="nx-n">${esc(b.name)}</div><div class="nx-s">${l.date===t?'היום':fmtD(l.date)} · ${l.start}–${l.end}</div></div>${p?`<a class="nx-wa" href="${waLink(p,'')}" target="_blank" rel="noopener" aria-label="וואטסאפ">${icoWa}</a>`:''}</div></div>`;
+}
+const emptyArt='<svg class="eart" viewBox="0 0 160 90" aria-hidden="true"><path d="M8 82 52 30l22 24 22-34 56 62z" fill="var(--tint2)"/><path d="M52 30l-9 11 6-1 3 4 4-6 6 3zM96 20l-10 15 7-2 3 5 4-7 7 4z" fill="var(--card)"/><path d="M118 82V44" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"/><path d="M118 45l18 6-18 6z" fill="var(--accent)"/><path d="M2 84h156" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></svg>';
+const card=l=>{const b=bOf(l);return `<div class="card lesson"><div class="when"><b>${l.start}</b><span>עד ${l.end}</span><span>${dh(l.dur)}</span></div><div class="info"><div class="nm">${avatar(b.name)}${esc(b.name)}</div>${facts(b)}${payTag(b)}${noteB(b)}<div class="acts">${act(l)}</div></div>${edt(l.bid)}${del(l.id,'del')}</div>`};
+const row=l=>{const b=bOf(l);return `<tr><td>${fmtS(l.date)}</td><td>${l.start}–${l.end}</td><td>${dh(l.dur)}</td><td>${esc(b.name)}</td><td>${esc((b.ages||[]).filter(Boolean).join(', '))}</td><td>${esc(expTxt(b))}</td><td class="tact">${act(l,1)}${edt(l.bid)}${del(l.id,'del')}</td><td>${noteB(b)}</td></tr>`};
+const table=a=>`<div class="tw"><table><thead><tr><th>תאריך</th><th>שעות</th><th>משך</th><th>מזמין</th><th>גיל</th><th>ניסיון</th><th></th><th>הערות</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`;
+
+const sessRow=i=>`<div class="card sess"><b class="sl">שיעור ${i}</b>${i>1?'<button class="ghost danger" style="float:inline-end" data-act="rmSess">הסרה</button>':''}<div class="row"><div><label>תאריך</label><input type="date" class="s-date" value="${today()}"></div><div><label>משך (שעות)</label><select class="s-dur">${[1,2,3,4,5,6].map(h=>`<option value="${h}"${h===2?' selected':''}>${h}</option>`).join('')}</select></div></div><div class="row"><div><label>שעת התחלה</label><input type="time" class="s-st" value="09:00"></div><div><label>שעת סיום</label><input type="time" class="s-en" value="11:00"></div></div></div>`;
+const ageHtml=(n,v=[])=>Array.from({length:n},(_,i)=>`<div><label>גיל תלמיד${n>1?' '+(i+1):''}</label><input type="number" inputmode="numeric" min="1" class="f-age" value="${v[i]||''}"></div>`).join('');
+function bookingForm(){return `<div class="card">${1?`<div class="autofill"><label for="f-auto" style="margin-top:0">מילוי אוטומטי</label><textarea id="f-auto" rows="4" placeholder="הדבק כאן את ההודעה ששלחת ללקוח, למשל: אז קבענו ל22.1 בין 14-16 וב23.1 בין 12-13"></textarea><div class="acts"><button class="btn" id="autobtn" data-act="autoFill">מלא מההודעה</button><span class="sub" id="autonote"></span></div></div>`:''}<label for="f-name">שם המזמין</label><input id="f-name" autocomplete="off">
+<label for="f-phone">מספר טלפון</label><input id="f-phone" type="tel" inputmode="tel">
+<div class="acts" style="margin-top:0"><button type="button" class="ghost pkc" data-act="pickC">${icoContact} מאנשי הקשר</button><span class="sub" id="pcnote"></span></div>
+<div class="row"><div><label for="f-n">מספר תלמידים</label><select id="f-n">${[1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="f-expt">ניסיון</label><select id="f-expt"><option value="">בחירה</option><option>${EXP1}</option><option>${EXP2}</option></select></div></div>
+<div id="expdw" hidden><label for="f-expd">פירוט הניסיון (לא חובה)</label><input id="f-expd" placeholder="למשל: 3 ימים בשנה שעברה, גולש במסלולים כחולים"></div>
+<div class="ages" id="ages">${ageHtml(1)}</div>
+<h3>שיעורים</h3><div id="sess">${sessRow(1)}</div><div class="acts"><button class="ghost" data-act="addSess">+ הוספת שיעור נוסף להזמנה</button></div>
+<h3>תשלום</h3>
+<div class="row"><div><label for="f-total">סכום שסוכם</label><input id="f-total" type="number" inputmode="numeric" min="0"></div><div><label for="f-cur">מטבע</label><select id="f-cur"><option value="€">יורו €</option><option value="₪">שקל ₪</option></select></div></div>
+<div class="row"><div><label for="f-dep">סכום מקדמה (10% אוטומטי)</label><input id="f-dep" type="number" inputmode="numeric" min="0"></div><div><label for="f-depst">מקדמה</label><select id="f-depst">${DEP.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+<div class="cashline">נשאר לתשלום במזומן: <b id="f-cash">€0</b></div>
+<h3>תנאי הזמנה</h3><label class="chkl"><input type="checkbox" id="f-terms"> חתם על תנאי הזמנת השיעור</label><div class="tfile" id="tfw"></div>
+<label for="f-note">הערות</label><textarea id="f-note" rows="3"></textarea>
+<div id="err"></div><div class="acts"><button class="btn" data-act="saveB">שמירת הזמנה</button><button class="ghost" data-act="cancel">ביטול</button></div></div>`}
+
+const detail=l=>{const b=bOf(l);return `<div class="det"><div>${l.start}–${l.end}, ${dh(l.dur)}</div>${facts(b)}${noteB(b)}${b.phone?`<div class="sub" dir="ltr">${esc(b.phone)}</div>`:''}<div class="acts">${act(l)}${edt(l.bid)}${del(l.id,'del')}</div></div>`};
+const ent=l=>`<details class="ent"><summary><b>${esc(bOf(l).name)}</b><span>${l.start}–${l.end}</span></summary>${detail(l)}</details>`;
+// Calendar blocks: a break, a day off or another event. x = {id, kind, title, date, all, start, end}
+const BK_KINDS=['הפסקה','יום חופש','אירוע'];
+const bkName=x=>x.title||x.kind;
+const bkWhen=x=>x.all?'כל היום':x.start+'–'+x.end;
+const bkOn=d=>(S.blocks||[]).filter(x=>x.date===d).sort((a,c)=>(a.all?'':a.start).localeCompare(c.all?'':c.start));
+// An event over several days is saved as one entry per day sharing the same g (group); deleting removes the whole group.
+const bkGroup=x=>(S.blocks||[]).filter(y=>x.g?y.g===x.g:y.id===x.id).sort((a,c)=>a.date.localeCompare(c.date));
+const bkDetail=x=>{const G=bkGroup(x),d=G.length>1?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date)+' ('+G.length+' ימים)':fmtD(x.date);return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bkName(x))}</div><div class="det"><div>${d}, ${bkWhen(x)}</div>${x.title?`<div class="sub">${esc(x.kind)}</div>`:''}<div class="acts">${del(x.id,'delBlk')}</div></div></div>`};
+let blkForm=false;
+const blkFormHtml=()=>`<div class="card" style="margin-top:12px"><div class="nm">הוספת אירוע</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${calD||today()}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${calD||today()}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול"><label class="chkl"><input type="checkbox" id="bk-all"> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="12:00"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="13:00"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">שמירה ביומן</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`;
+// "All day" fills the working hours 10:00–17:00 (they can still be changed).
+function bkAllUi(on){const s=$('#bk-st'),e=$('#bk-en');if(!s)return;if(on){s.value='10:00';e.value='17:00'}else if(s.value==='10:00'&&e.value==='17:00'){s.value='12:00';e.value='13:00'}}
+function saveBlk(){
+ const kind=$('#bk-kind').value,date=$('#bk-date').value,to=$('#bk-to').value||date,all=$('#bk-all').checked,start=$('#bk-st').value,end=$('#bk-en').value,e=$('#bkerr');
+ if(!date){e.textContent='בחרי תאריך';return false}
+ if(to<date){e.textContent='תאריך הסיום צריך להיות אחרי תאריך ההתחלה';return false}
+ if(!(start&&end&&start<end)){e.textContent='שעת הסיום צריכה להיות אחרי שעת ההתחלה';return false}
+ const days=[];for(let d=date;d<=to&&days.length<60;d=addD(d,1))days.push(d);
+ const g=days.length>1?uid():'',title=$('#bk-title').value.trim();
+ days.forEach(d=>(S.blocks=S.blocks||[]).push(Object.assign({id:uid(),kind,title,date:d,all,start,end},g?{g}:{})));
+ blkForm=false;calD=date;save();return true;
+}
+const tl=(days,hp)=>{
+ const L=S.lessons.filter(l=>days.includes(l.date)),K=(S.blocks||[]).filter(x=>days.includes(x.date)),wk=days.length>1,hd=wk?32:10;
+ let h0=10,h1=17;L.concat(K.filter(x=>x.start&&x.end)).forEach(l=>{h0=Math.min(h0,Math.floor(mins(l.start)/60));h1=Math.max(h1,Math.ceil(mins(l.end)/60))});
+ const H=(h1-h0)*hp;
+ const axis=Array.from({length:h1-h0+1},(_,i)=>`<span class="hl" style="top:${i*hp-7}px">${String(h0+i).padStart(2,'0')}:00</span>`).join('');
+ const cols=days.map(d=>{
+  const kb=K.filter(x=>x.date===d).map(x=>{const tm=x.start&&x.end,t=tm?(mins(x.start)-h0*60)/60*hp:0,ht=tm?Math.max(18,(mins(x.end)-mins(x.start))/60*hp-2):H-2;return `<button class="blk off${x.all?' all':''}${calSel===x.id?' on':''}" data-act="calPick" data-id="${x.id}" style="top:${t}px;height:${ht}px"><b>${esc(bkName(x))}</b>${wk||x.all?'':`<span>${x.start}–${x.end}</span>`}</button>`}).join('');
+  const bl=kb+L.filter(l=>l.date===d).map(l=>{const t=(mins(l.start)-h0*60)/60*hp,ht=Math.max(18,(mins(l.end)-mins(l.start))/60*hp-2);return `<button class="blk${calSel===l.id?' on':''}" data-act="calPick" data-id="${l.id}" style="top:${t}px;height:${ht}px"><b>${esc(bOf(l).name)}</b>${wk?'':`<span>${l.start}–${l.end}</span>`}</button>`}).join('');
+  return `<div><div class="thd${d===today()?' tod':''}" style="height:${hd}px">${wk?`<button class="ghost" data-act="calGo" data-id="${d}">${new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'short'})} ${+d.slice(8)}</button>`:''}</div><div class="tbody" style="height:${H}px;--hp:${hp}px">${bl}</div></div>`}).join('');
+ return `<div class="tl${wk?'':' day'}" style="grid-template-columns:40px repeat(${days.length},minmax(0,1fr))"><div><div style="height:${hd}px"></div><div class="axis" style="height:${H}px">${axis}</div></div>${cols}</div>`};
+function vCal(){
+ if(!calD){const n=S.lessons.filter(l=>l.date>=today()).sort(cmp)[0];calD=n?n.date:today()}
+ const on=d=>S.lessons.filter(l=>l.date===d).sort(cmp),[y,m]=calD.split('-').map(Number),f=new Date(y,m-1,1);
+ let title,body;
+ if(calV==='month'){
+  const k=calD.slice(0,7),days=new Date(y,m,0).getDate(),by={};
+  S.lessons.filter(l=>l.date.startsWith(k)).sort(cmp).forEach(l=>(by[l.date]=by[l.date]||[]).push(l));
+  let g=['א','ב','ג','ד','ה','ו','ש'].map(d=>`<div class="dow">${d}</div>`).join('')+'<div></div>'.repeat(f.getDay());
+  for(let d=1;d<=days;d++){const ds=k+'-'+String(d).padStart(2,'0'),C=bkOn(ds).map(x=>`<span class="chip off">${esc(bkName(x))}</span>`).concat((by[ds]||[]).map(l=>`<span class="chip">${esc(bOf(l).name)}</span>`));g+=`<button class="day${ds===today()?' tod':''}${ds===calD?' sel':''}" data-act="calDay" data-id="${ds}"><span class="dn">${d}</span>${C.slice(0,3).join('')}${C.length>3?`<span class="more">+${C.length-3}</span>`:''}</button>`}
+  title=f.toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  body=`<div class="calgrid">${g}</div><h2>${fmtD(calD)}</h2>`+tl([calD],60)+selHtml();
+ }else{
+  const wk=calV==='week',s0=wk?addD(calD,-new Date(calD+'T00:00').getDay()):calD,days=wk?Array.from({length:7},(_,i)=>addD(s0,i)):[calD];
+  title=wk?fmtS(s0)+' – '+fmtS(addD(s0,6)):(calD===today()?'היום':fmtD(calD));
+  body=tl(days,wk?44:60)+selHtml();
+ }
+ const seg=[['month','לוח שנה'],['week','לוז שבועי'],['day','לוז יומי']].map(([k,t])=>`<button data-act="calV" data-id="${k}" aria-pressed="${calV===k}">${t}</button>`).join('');
+ return `<div class="seg">${seg}</div><div class="calhd"><button class="ghost" data-act="calNav" data-id="-1" aria-label="הקודם">→</button><b>${title}</b><button class="ghost" data-act="calNav" data-id="1" aria-label="הבא">←</button></div><div class="acts" style="justify-content:center"><button class="ghost" data-act="calToday">היום</button><button class="ghost" data-act="addBlk">+ הוספת אירוע</button></div>${blkForm?blkFormHtml():''}<div id="calbody">${body}</div>`;
+}
+// The details card under the calendar: a lesson or a block.
+function selHtml(){
+ const l=calSel&&S.lessons.find(x=>x.id===calSel);if(l)return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bOf(l).name)}</div>${detail(l)}</div>`;
+ const x=calSel&&(S.blocks||[]).find(y=>y.id===calSel);if(x)return bkDetail(x);
+ return '<div class="nolsn" style="margin-top:8px">לחיצה על שיעור או אירוע מראה את הפרטים.</div>';
+}
+// ---- Customer search: by name or phone, shows each matching booking with its lessons and money.
+// The main box searches by name; "advanced search" adds a filter for every booking field. All filled filters must match.
+let q='',qa={},qAdv=false;
+const qNorm=s=>String(s||'').toLowerCase().replace(/[\s\-()]/g,'');
+const qOn=()=>!!q||Object.values(qa).some(v=>v!=='');
+const QF=[['phone','טלפון','tel'],['from','שיעור מתאריך','date'],['to','עד תאריך','date'],['n','מספר גולשים',['1','2','3','4']],['age','גיל','number'],['exp','ניסיון',[EXP1,EXP2]],['total','סכום שסוכם','number'],['cur','מטבע',['€','₪']],['depSt','מקדמה',DEP],['due','תשלום',['שולם במלואו','נשאר לתשלום']],['terms','תנאי הזמנה',['נחתם','לא נחתם']],['note','הערות','text']];
+function qMatch(b){
+ const v=k=>qa[k]||'',L=()=>S.lessons.filter(l=>l.bid===b.id);
+ if(q&&!qNorm(b.name).includes(qNorm(q)))return false;
+ if(v('phone')){const d=v('phone').replace(/\D/g,'');if(!d||!String(b.phone||'').replace(/\D/g,'').includes(d))return false}
+ if((v('from')||v('to'))&&!L().some(l=>(!v('from')||l.date>=v('from'))&&(!v('to')||l.date<=v('to'))))return false;
+ if(v('n')&&+(b.n||1)!==+v('n'))return false;
+ if(v('age')&&!(b.ages||[]).map(Number).includes(+v('age')))return false;
+ if(v('exp')&&expSplit(b)[0]!==v('exp'))return false;
+ if(v('total')&&+b.total!==+v('total'))return false;
+ if(v('cur')&&b.cur!==v('cur'))return false;
+ if(v('depSt')&&b.depSt!==v('depSt'))return false;
+ if(v('due')&&(remOf(b)>0)!==(v('due')==='נשאר לתשלום'))return false;
+ if(v('terms')&&!!b.terms!==(v('terms')==='נחתם'))return false;
+ if(v('note')&&!qNorm(b.note).includes(qNorm(v('note'))))return false;
+ return true;
+}
+const qHits=()=>qOn()?S.bookings.filter(qMatch).sort((x,y)=>firstD(y).localeCompare(firstD(x))):[];
+const qAdvHtml=()=>`<div class="card qadv"${qAdv?'':' hidden'}>${QF.map(([k,t,ty])=>`<label>${t}${Array.isArray(ty)?`<select class="qf" data-k="${k}"><option value="">הכל</option>${ty.map(o=>`<option${qa[k]===o?' selected':''}>${o}</option>`).join('')}</select>`:`<input class="qf" data-k="${k}" type="${ty}"${ty==='number'?' inputmode="decimal"':''}${ty==='tel'?' dir="ltr"':''} value="${esc(qa[k]||'')}">`}</label>`).join('')}<div class="acts"><button class="ghost" data-act="qClear">ניקוי הכל</button></div></div>`;
+function qHtml(){
+ const B=qHits();if(!B.length)return '<div class="nolsn">'+(q&&!Object.values(qa).some(v=>v)?'לא נמצא לקוח בשם הזה.':'לא נמצאו הזמנות שמתאימות לחיפוש.')+'</div>';
+ return `<div class="sub" style="margin:8px 2px">${B.length===1?'נמצאה הזמנה אחת':'נמצאו '+B.length+' הזמנות'}</div>`+B.map(b=>{const L=S.lessons.filter(l=>l.bid===b.id).sort(cmp),r=remOf(b),t=today();
+  return `<div class="card qres"><div class="nm">${esc(b.name)}</div>${b.phone?`<div class="sub"><bdi dir="ltr">${esc(b.phone)}</bdi></div>`:''}
+<div class="sub">${L.length} שיעורים · ${hrsOf(L)} שעות</div>
+<div class="qls">${L.map(l=>`<button class="qd${l.date<t?' past':''}" data-act="qGo" data-id="${l.date}">${fmtS(l.date)} ${l.start}</button>`).join('')||'<span class="sub">אין שיעורים</span>'}</div>
+<div class="sub">שולם: <b>${money(r2(paidOf(b)),b.cur)}</b> · נשאר: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
+${noteB(b)}<div class="acts"><button class="ghost" data-act="edit" data-id="${b.id}">עריכה</button><button class="ghost" data-act="qPay" data-id="${b.id}">לתשלומים</button></div></div>`}).join('');
+}
+function vLessons(){
+ const t=today(),up=S.lessons.filter(l=>l.date>=t).sort(cmp),past=S.lessons.filter(l=>l.date<t).sort((a,b)=>cmp(b,a));
+ let h=(adding||editId)?bookingForm():nextHtml()+`<button class="btn full" data-act="addB" style="margin-top:12px">הוספת הזמנה</button>`;
+ const sq=!adding&&!editId&&S.bookings.length;if(!sq){q='';qa={};qAdv=false}
+ const on=qOn();
+ if(sq)h+=`<div class="qrow"><div class="qbox"><span class="qi">${icoSearch}</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="חיפוש לקוח לפי שם" value="${esc(q)}"><button class="qx" data-act="qClear" aria-label="ניקוי החיפוש"${on?'':' hidden'}>✕</button></div><button class="qadvb${qAdv?' on':''}" data-act="qAdv" aria-label="סינון מתקדם" aria-pressed="${qAdv}">${icoFilter}<span>סינון</span></button></div>${qAdvHtml()}<div id="qout">${on?qHtml():''}</div>`;
+ return h+`<div id="qlist"${on?' hidden':''}>${lessonsList(up,past)}</div>`;
+}
+// Typing in the search fields updates only the results, so the keyboard stays open.
+function qLive(){if(!$('#q'))return;q=$('#q').value.trim();$$('.qf').forEach(i=>qa[i.dataset.k]=i.value.trim());const on=qOn();$('#qout').innerHTML=on?qHtml():'';$('#qlist').hidden=on;$('.qx').hidden=!on}
+function lessonsList(up,past){
+ const t=today();let h='';
+ if(!up.length&&!adding)h+=`<div class="empty">${emptyArt}<div>אין שיעורים קרובים.<br>הוסף את ההזמנה הראשונה ליומן.</div></div>`;
+ if(up.length||past.length)h+=`<div class="seg"><button data-act="view" data-id="cards" aria-pressed="${view==='cards'}">רשימה</button><button data-act="view" data-id="table" aria-pressed="${view==='table'}">טבלה</button></div>`;
+ if(view==='table'){if(up.length)h+=table(up);if(past.length)h+=`<details><summary>שיעורים שהיו (${past.length})</summary>${table(past)}</details>`;return h}
+ let cur='';
+ up.forEach(l=>{if(l.date!==cur){cur=l.date;h+=`<h2>${l.date===t?'היום':fmtD(l.date)}</h2>`}h+=card(l)});
+ if(past.length)h+=`<details><summary>שיעורים שהיו (${past.length})</summary>${past.map(l=>`<h2>${fmtD(l.date)}</h2>`+card(l)).join('')}</details>`;
+ return h;
+}
+
+const nextOf=id=>S.lessons.filter(l=>l.bid===id&&l.date>=today()).sort(cmp)[0];
+const remList=()=>S.bookings.map(b=>({b,l:nextOf(b.id)})).filter(x=>x.l&&x.l.date<=addD(today(),Math.max(7,remDays()))).sort((a,c)=>cmp(a.l,c.l));
+const remCard=(b,l,top)=>{const p=waNum(b),when=`${l.date===today()?'היום':fmtD(l.date)}, ${l.start}–${l.end}`;
+ const btn=!p?`<button class="ghost" style="font-size:.78rem;padding:4px 10px" data-act="edit" data-id="${b.id}">הוסף מספר טלפון כדי לשלוח תזכורת</button>`
+  :(b.rem?`<button class="pill" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שלח תזכורת</a>`)+`<a class="ibtn" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa} צ׳אט</a>`;
+ return `<div class="card"><div class="nm">${esc(b.name)}</div><div class="sub">${when}</div><div class="acts">${btn}</div></div>`};
+function vRemind(){
+ const t=today(),all=S.lessons.filter(l=>l.date>=t).sort(cmp),rd=remDays(),lim=addD(t,rd),due=remList().filter(x=>!x.b.rem&&x.l.date<=lim);
+ let h=`<h2>תזכורות לשלוח, ${daysTxt(rd)} לפני השיעור</h2>`;
+ h+=`<div class="remset"><label for="remd" style="margin:0">להזכיר לי</label><select id="remd">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===rd?' selected':''}>${daysTxt(n)}</option>`).join('')}</select><span>לפני השיעור</span></div>`;
+ h+=due.length?due.map(({b,l})=>remCard(b,l,true)).join(''):'<div class="nolsn">אין תזכורות לשלוח כרגע.</div>';
+ const ex=all.find(l=>waNum(bOf(l)))||all[0];
+ h+=`<details class="ent" id="tpld" style="margin-top:14px"${tplOpen?' open':''}><summary><b>נוסח הודעת התזכורת</b><span>עריכה</span></summary><div class="det">
+<textarea id="tpl" rows="7" dir="rtl">${esc(S.tpl||DEF_TPL)}</textarea>
+<div class="sub" style="margin-top:6px">לחץ כדי להוסיף להודעה פרט שמתמלא לבד:</div>
+<div class="acts">${TPL_KEYS.map(([k,t])=>`<button class="ghost" data-act="tplIns" data-id="${k}">${t}</button>`).join('')}</div>
+${ex?`<div class="sub" style="margin-top:10px">כך ההודעה תיראה ל${esc(bOf(ex).name)}:</div><div class="card sess" id="tplex" style="white-space:pre-line;font-size:.92rem">${esc(remMsg(ex))}</div>`:''}
+<div class="acts"><button class="ghost" data-act="tplReset">חזרה לנוסח המקורי</button></div></div></details>`;
+ h+='<h2>כל השיעורים</h2>';
+ h+=all.length?all.map(l=>remCard(bOf(l),l,false)).join(''):'<div class="empty">'+emptyArt+'<div>אין שיעורים קרובים.</div></div>';
+ return h;
+}
+let tplOpen=false;
+// Live update while typing: refresh the reminder links and the example without re-rendering (keeps the keyboard open).
+function tplLive(){const t=$('#tpl');if(!t)return;S.tpl=t.value.trim()===DEF_TPL?'':t.value;$$('[data-act=remind][data-l]').forEach(a=>{const l=S.lessons.find(x=>x.id===a.dataset.l);if(l)a.href=waUrl(l)});const ex=$('#tplex'),al=S.lessons.filter(l=>l.date>=today()).sort(cmp),l=al.find(x=>waNum(bOf(x)))||al[0];if(ex&&l)ex.textContent=remMsg(l)}
+document.addEventListener('toggle',e=>{if(e.target.id==='tpld')tplOpen=e.target.open},true);
+const paidOf=b=>(b.depSt!=='ממתין'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
+const recOf=b=>(b.depSt==='שולם'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
+const remOf=b=>Math.max(0,r2((+b.total||0)-paidOf(b)));
+const sumBy=f=>{const o={};S.bookings.forEach(b=>{const v=f(b);if(v)o[b.cur]=(o[b.cur]||0)+v});const k=Object.entries(o);return k.length?k.map(([c,v])=>money(r2(v),c)).join(' + '):money(0)};
+const grp=o=>Object.entries(o).filter(([,v])=>v).map(([c,v])=>money(r2(v),c)).join(' · ');
+const dFull=d=>d?new Date(d+'T00:00').toLocaleDateString('he-IL'):'';
+const firstD=b=>{const l=S.lessons.filter(x=>x.bid===b.id).sort(cmp)[0];return l?l.date:''};
+const bMonth=b=>firstD(b).slice(0,7);
+const hrsOf=L=>L.reduce((s,l)=>s+(+l.dur||0),0);
+// Money rows for a group of bookings: deposits (received / passed to Shira Lev), cash by currency, cash in euros, still due.
+function moneyRows(B,L,hours){
+ const dep={},sl={},cash={},due={},tips={};let cashEur=0,other=false;
+ B.forEach(b=>{if(+b.dep){if(b.depSt==='שולם')dep[b.cur]=(dep[b.cur]||0)+ +b.dep;else if(b.depSt==='הועבר לשירה לב')sl[b.cur]=(sl[b.cur]||0)+ +b.dep}
+  if(+b.paid)cash[b.cur]=(cash[b.cur]||0)+ +b.paid;
+  (b.pays||[]).forEach(p=>{const k=CUR[p.c];if(p.tip){tips[k]=(tips[k]||0)+ +p.a;return}cash[k]=(cash[k]||0)+ +p.a;cashEur+=pEur(p);if(p.c!=='EUR')other=true});
+  const r=remOf(b);if(r)due[b.cur]=(due[b.cur]||0)+r});
+ const h=hrsOf(L),row=(t,v)=>`<div class="mrow"><span>${t}</span><b>${v}</b></div>`;
+ return (hours?row('שיעורים',L.length)+row('שעות הדרכה',h):'')
+  +row('מקדמות שהתקבלו',grp(dep)||'—')+(grp(sl)?row('מקדמות שהועברו לשירה לב',grp(sl)):'')
+  +row('מזומן',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
+  +(other?row('מזומן בשווי יורו',money(r2(cashEur),'€')):'')
+  +(grp(tips)?row('טיפים',grp(tips)):'')
+  +row('ממתין לתשלום',grp(due)||'—');
+}
+const icoChev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+let payOpen=new Set(),monOpen=new Set();
+const payItem=(b,p)=>`<div class="pitem"><div>${p.tip?'<span class="pill" style="padding:2px 8px;font-size:.75rem;margin-inline-end:6px">טיפ</span>':''}<b>${money(r2(p.a),CUR[p.c])}</b>${p.c!=='EUR'&&p.r?` = ${money(r2(pEur(p)),'€')}`:''}<div class="sub">${[dFull(p.d),p.r?rateTxt(p.c,p.r):''].filter(Boolean).join(' · ')}</div></div><button class="trash${confirmId===p.id?' on':''}" data-act="delPay" data-id="${p.id}" data-b="${b.id}" aria-label="מחיקת התשלום">${confirmId===p.id?'למחוק?':icoDel}</button></div>`;
+function vPay(){
+ const L=S.lessons;
+ let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
+ const pastH=hrsOf(L.filter(l=>l.date<today()));
+ h+=`<div class="card hours"><div><div class="sub">שעות הדרכה סגורות</div>${pastH?`<div class="sub">מתוכן ${pastH} כבר היו</div>`:''}</div><b>${hrsOf(L)}</b></div>`;
+ if(!S.bookings.length)return h+'<div class="empty">אין הזמנות עדיין.</div>';
+ h+=`<div class="card">${moneyRows(S.bookings,L,false)}</div>`;
+ h+='<h2>הזמנות</h2>';
+ S.bookings.slice().sort((x,y)=>firstD(x).localeCompare(firstD(y))).forEach(b=>{const r=remOf(b),f=(k,v)=>`data-f="${k}" data-id="${b.id}" value="${v||''}"`,bl=S.lessons.filter(l=>l.bid===b.id).sort(cmp);
+  h+=`<details class="ent pay" data-b="${b.id}"${payOpen.has(b.id)?' open':''}><summary><b>${esc(b.name)}</b>${icoChev}</summary><div class="det">
+<div class="sub">${bl.map(l=>fmtS(l.date)+' '+l.start+'–'+l.end).join(' · ')}</div>
+<div class="row"><label>סכום שסוכם (${b.cur})<input type="number" inputmode="decimal" ${f('total',b.total)}></label><label>מקדמה (${b.cur})<input type="number" inputmode="decimal" ${f('dep',b.dep)}></label></div>
+<label>מקדמה<select data-f="depSt" data-id="${b.id}">${DEP.map(o=>`<option${o===b.depSt?' selected':''}>${o}</option>`).join('')}</select></label>
+<h3>שולם על השיעורים וטיפים</h3>
+${(b.pays||[]).length?`<div class="plist">${b.pays.map(p=>payItem(b,p)).join('')}</div>`:''}
+<div class="padd"><div><label>סכום</label><input type="number" inputmode="decimal" min="0" class="pa" data-id="${b.id}"></div><div><label>מטבע</label><select class="pc" data-id="${b.id}">${CODES.map(c=>`<option value="${c}">${CUR[c]} ${{EUR:'יורו',USD:'דולר',GEL:'לארי',ILS:'שקל'}[c]}</option>`).join('')}</select></div><div><label>תאריך</label><input type="date" class="pd" data-id="${b.id}" value="${today()}"></div></div>
+<div class="pprev"></div>
+<div class="acts"><button class="btn" data-act="addPay" data-id="${b.id}">הוספת תשלום</button><button class="ghost" data-act="addTip" data-id="${b.id}">הוספה כטיפ</button></div>
+<div class="remain">נשאר לתשלום במזומן: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
+<div class="sub" style="margin-top:6px">תנאי הזמנה: ${b.terms?'✓ נחתם':'לא נחתם'}${tfsOf(b).map((f,i,a)=>` · <button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${a.length>1?' '+(i+1):''}</button>`).join('')}</div>
+<div class="acts">${edt(b.id)}${del(b.id,'delB')}</div></div></details>`});
+ // By month: each booking counts in the month of its first lesson; hours count by each lesson's own date.
+ // Season = December to April. A season is named by its December year (2026 = Dec 2026 – Apr 2027).
+ const seasonOf=d=>{if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return m===12?String(y):m<=4?String(y-1):''};
+ const ss=[...new Set(S.lessons.map(l=>seasonOf(l.date)).filter(Boolean))].sort().reverse();
+ if(ss.length){h+='<h2>לפי עונה</h2>';ss.forEach(s=>{const B=S.bookings.filter(b=>seasonOf(firstD(b))===s),SL=S.lessons.filter(l=>seasonOf(l.date)===s),k='s'+s;
+  h+=`<details class="ent pay mon" data-m="${k}"${monOpen.has(k)?' open':''}><summary><b>עונת <bdi dir="ltr">${s}–${+s+1}</bdi></b><span>${SL.length} שיעורים · ${hrsOf(SL)} שעות</span>${icoChev}</summary><div class="det"><div class="sub" style="margin-bottom:4px">דצמבר ${s} עד אפריל ${+s+1}</div>${moneyRows(B,SL,true)}</div></details>`})}
+ const ms=[...new Set(S.lessons.map(l=>l.date.slice(0,7)).concat(S.bookings.map(bMonth)).filter(Boolean))].sort();
+ if(ms.length){h+='<h2>לפי חודש</h2>';ms.forEach(m=>{const B=S.bookings.filter(b=>bMonth(b)===m),ML=S.lessons.filter(l=>l.date.startsWith(m)),t=new Date(m+'-01T00:00').toLocaleDateString('he-IL',{month:'long',year:'numeric'});
+  h+=`<details class="ent pay mon" data-m="${m}"${monOpen.has(m)?' open':''}><summary><b>${t}</b><span>${ML.length} שיעורים · ${hrsOf(ML)} שעות</span>${icoChev}</summary><div class="det">${moneyRows(B,ML,true)}</div></details>`})}
+ return h;
+}
+// Live preview while typing a payment: its value in euros by that day's rate.
+let pvTok=0;
+async function payPrev(box){
+ const a=+box.querySelector('.pa').value,c=box.querySelector('.pc').value,d=box.querySelector('.pd').value||today(),o=box.querySelector('.pprev'),k=++pvTok;
+ if(!(a>0)||c==='EUR'){o.textContent='';return}
+ o.textContent='בודק שער…';
+ try{const r=await getRates(d);if(k!==pvTok)return;o.innerHTML=`= <b>${money(r2(a/r[c]),'€')}</b> · ${rateTxt(c,r)} (${dFull(r.d)})`}
+ catch(e){if(k===pvTok)o.textContent='לא הצלחתי להביא את שער ההמרה כרגע.'}
+}
+async function addPay(id,btn,tip){
+ const b=S.bookings.find(x=>x.id===id);if(!b)return;
+ const box=btn.closest('.det'),a=+box.querySelector('.pa').value,c=box.querySelector('.pc').value,d=box.querySelector('.pd').value||today(),o=box.querySelector('.pprev');
+ if(!(a>0)){o.textContent='הכנס סכום';return}
+ btn.disabled=true;let r=null;
+ try{r=await getRates(d)}catch(e){if(!(c==='EUR'&&b.cur==='€')){o.textContent='לא הצלחתי להביא את שער ההמרה. בדוק את החיבור ונסה שוב.';btn.disabled=false;return}}
+ const p={id:uid(),a,c,d,r:r&&{USD:r.USD,GEL:r.GEL,ILS:r.ILS},rd:r&&r.d||''};if(tip)p.tip=true;
+ (b.pays=b.pays||[]).push(p);payOpen.add(b.id);
+ save();render();
+}
+document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.b){t.open?payOpen.add(t.dataset.b):payOpen.delete(t.dataset.b)}else if(t.dataset&&t.dataset.m){t.open?monOpen.add(t.dataset.m):monOpen.delete(t.dataset.m)}},true);
+
+function render(){
+ const out=!user||recovery;
+ document.body.classList.toggle('noauth',out);$('#acct').hidden=out;
+ if(!authReady){$('#main').innerHTML='';return}
+ if(out){updNet();$('#htitle').textContent='יומן שיעורי סקי';$('#hdate').textContent='';$('#main').innerHTML=vAuth();return}
+ updNet();
+ if(!loaded){$('#main').innerHTML='<div class="empty">'+(netErr?'אין חיבור לאינטרנט.':'טוען את היומן…')+'</div>';return}
+ $('#main').innerHTML=tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay();
+ if(editId&&tab==='lessons'){const eb=S.bookings.find(x=>x.id===editId);if(eb)fillForm(eb)}
+ tfUi();
+ $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
+ const n=remList().filter(x=>!x.b.rem&&x.l.date<=addD(today(),remDays())).length;
+ $('nav [data-id=remind]').classList.toggle('has',!!n);$('nav [data-id=remind]').dataset.n=n||'';
+ // Header: big weekday + date (e.g. "שישי / 11.12"), and how many lessons are today.
+ {const t=today(),d=new Date(t+'T00:00'),n=S.lessons.filter(l=>l.date===t).length;
+  $('#htitle').innerHTML=esc(d.toLocaleDateString('he-IL',{weekday:'long'}).replace(/^יום /,''))+'<br>'+d.getDate()+'.'+(d.getMonth()+1);
+  const nm=((S.set||{}).name||'').trim();$('#hdate').textContent='יומן שיעורי סקי'+(nm?' · '+nm:'')}
+}
+function addSess(){
+ const box=$('#sess'),rows=box.querySelectorAll('.sess'),last=rows[rows.length-1];
+ box.insertAdjacentHTML('beforeend',sessRow(rows.length+1));
+ const n=box.lastElementChild;n.querySelector('.s-date').value=addD(last.querySelector('.s-date').value,1);
+ ['s-st','s-en','s-dur'].forEach(c=>n.querySelector('.'+c).value=last.querySelector('.'+c).value);
+}
+const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value!=='ממתין'?d:0)),$('#f-cur').value)};
+function setExp(t,d){const s=$('#f-expt');if(!s)return;s.value=t||'';$('#f-expd').value=d||'';$('#expdw').hidden=s.value!==EXP2}
+function fillForm(b){
+ $('#f-name').closest('.card').insertAdjacentHTML('afterbegin','<div class="nm">עריכת הזמנה</div>');
+ $('#f-name').value=b.name;$('#f-phone').value=b.phone||'';
+ $('#f-n').value=b.n||1;$('#ages').innerHTML=ageHtml(+$('#f-n').value,b.ages||[]);
+ setExp(...expSplit(b));$('#f-note').value=b.note||'';$('#f-terms').checked=!!b.terms;
+ $('#f-total').value=b.total||'';$('#f-cur').value=b.cur;$('#f-dep').value=b.dep||'';$('#f-depst').value=b.depSt;$('#f-dep').dataset.manual='1';
+ const L=S.lessons.filter(l=>l.bid===b.id).sort(cmp);
+ if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.dataset.id=l.id;r.querySelector('.s-date').value=l.date;r.querySelector('.s-st').value=l.start;r.querySelector('.s-en').value=l.end;r.querySelector('.s-dur').value=l.dur})}
+ $('[data-act=saveB]').textContent='שמירת שינויים';cash();
+}
+function saveBooking(){
+ const name=$('#f-name').value.trim();if(!name){err('הכנס שם המזמין');return false}
+ const rows=$$('#sess .sess').map(r=>({id:r.dataset.id||'',date:r.querySelector('.s-date').value,start:r.querySelector('.s-st').value,end:r.querySelector('.s-en').value,dur:+r.querySelector('.s-dur').value}));
+ if(rows.some(r=>!r.date||!r.start||!r.end)){err('חסרים תאריך או שעות באחד השיעורים');return false}
+ const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:+$('#f-dep').value||0,depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
+ const oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
+ // Lessons of this booking that were already in Google Calendar, to spot the ones that moved or were removed.
+ const was=editId?S.lessons.filter(l=>l.bid===editId&&l.cal).map(l=>({...l})):[];
+ if(editId){const o=S.bookings.find(x=>x.id===editId),keep=new Set(b.tfs.map(f=>f.path));rmFiles(tfsOf(o).filter(f=>!keep.has(f.path)));delete o.tf;Object.assign(o,{...b,id:o.id,paid:o.paid,rem:o.rem,pays:o.pays});b.id=o.id;S.lessons=S.lessons.filter(l=>l.bid!==editId)}else S.bookings.push(b);
+ rows.forEach(r=>S.lessons.push({...r,id:r.id||uid(),bid:b.id,cal:oc[r.id]===r.date+r.start+r.end}));adding=false;editId=null;save();
+ const upd=was.map(o=>({o,n:S.lessons.find(l=>l.id===o.id)||null})).filter(x=>!x.n||!x.n.cal);
+ if(upd.length)setTimeout(()=>showCalUpd(b.name,upd),0);
+ return true;
+}
+
+const tm=t=>{const m=String(t||'').match(/(\d{1,2})(?::?(\d{2}))?/);return m?String(m[1]).padStart(2,'0')+':'+(m[2]||'00'):''};
+// ---- Free auto-fill (no AI): reads the details from a pasted message by their patterns.
+// PARSER-START
+function parseMsg(txt,todayStr){
+ const T=String(txt||'').replace(/[‎‏‪-‮]/g,''),out={lessons:[]},nb='(?<![\\d:./])';
+ const MON={'ינואר':1,'פברואר':2,'מרץ':3,'מרס':3,'אפריל':4,'מאי':5,'יוני':6,'יולי':7,'אוגוסט':8,'ספטמבר':9,'אוקטובר':10,'נובמבר':11,'דצמבר':12};
+ const pad=n=>String(n).padStart(2,'0'),[ty,tm,td]=todayStr.split('-').map(Number);
+ const mkDate=(d,m,y)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31))return null;if(y){y=+y;if(y<100)y+=2000}else{y=ty;if(m<tm||(m===tm&&d<td))y++}return y+'-'+pad(m)+'-'+pad(d)};
+ const hr=(h,m)=>{h=+h;m=m?+m:0;if(h<8)h+=12;return h<=23&&m<=59?pad(h)+':'+pad(m):null};
+ const tok=[];let x,used=[];
+ const free=i=>!used.some(([a,b])=>i>=a&&i<b),mark=x=>used.push([x.index,x.index+x[0].length]);
+ // date ranges first: 2-6 למרץ / 2 עד 6 במרץ / 2-6.3 / 2.3-6.3 = every day from the first to the last
+ const span=(a,b)=>{const o=[];if(!a||!b||b<a)return o;for(let d=a;d<=b&&o.length<14;d=addD(d,1))o.push(d);return o};
+ const MONS=Object.keys(MON).join('|'),DASH='\\s*(?:-|–|—|עד)\\s*';
+ [[new RegExp(nb+'(\\d{1,2})'+DASH+'(\\d{1,2})\\s*(?:ב|ל)?-?\\s*('+MONS+')','g'),x=>[mkDate(+x[1],MON[x[3]]),mkDate(+x[2],MON[x[3]])]],
+  [new RegExp(nb+'(\\d{1,2})[./](\\d{1,2})'+DASH+'(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?(?![\\d:])','g'),x=>[mkDate(+x[1],+x[2],x[5]),mkDate(+x[3],+x[4],x[5])]],
+  [new RegExp(nb+'(\\d{1,2})\\s*(?:-|–|—)\\s*(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?(?![\\d:])','g'),x=>[mkDate(+x[1],+x[3],x[4]),mkDate(+x[2],+x[3],x[4])]]
+ ].forEach(([re,f])=>{while((x=re.exec(T))){if(!free(x.index))continue;let[a,b]=f(x);if(a&&b&&b<a){if(b.slice(5)<a.slice(5))b=(+a.slice(0,4)+1)+b.slice(4);else a=b.slice(0,4)+a.slice(4)}const ds=span(a,b);if(ds.length>1){tok.push({i:x.index,t:'date',ds});mark(x)}}});
+ // time ranges: 14-16, 14:00-16:00, בין 14 ל-16, מ-14 עד 16, 2-4 (=14:00-16:00)
+ const rRange=new RegExp(nb+'(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:-|–|—|עד|ל-?)\\s*(\\d{1,2})(?:[:.](\\d{2}))?(?!\\d|[./]\\d|\\s*(?:ב|ל)?-?\\s*(?:'+MONS+'))','g');
+ while((x=rRange.exec(T))){if(!free(x.index))continue;const s=hr(x[1],x[2]),e=hr(x[3],x[4]);if(s&&e&&s<e){tok.push({i:x.index,t:'time',s,e});mark(x)}}
+ // single start time: בשעה 10 / בשעה 10:30 (lesson of 2 hours)
+ const rAt=/(?:בשעה|שעה)\s*(\d{1,2})(?::(\d{2}))?(?!\s*(?:-|–|עד))/g;
+ while((x=rAt.exec(T))){if(!free(x.index))continue;const s=hr(x[1],x[2]);if(s){const [h,m]=s.split(':').map(Number);tok.push({i:x.index,t:'time',s,e:pad(Math.min(23,h+2))+':'+pad(m)})}}
+ // dates: 22.1 / 22/1 / 22.1.27 / 3 בינואר / 3 לינואר
+ const rDate=new RegExp(nb+'(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?(?![\\d:])','g');
+ while((x=rDate.exec(T))){if(!free(x.index))continue;const d=mkDate(+x[1],+x[2],x[3]);if(d)tok.push({i:x.index,t:'date',ds:[d]})}
+ const rMon=new RegExp(nb+'(\\d{1,2})\\s*(?:ב|ל)?-?\\s*('+Object.keys(MON).join('|')+')','g');
+ while((x=rMon.exec(T))){if(!free(x.index))continue;const d=mkDate(+x[1],MON[x[2]]);if(d)tok.push({i:x.index,t:'date',ds:[d]})}
+ tok.sort((a,b)=>a.i-b.i);
+ let cur=null,pend=[];
+ const put=(ds,k)=>ds.forEach(d=>out.lessons.push({date:d,start:k.s,end:k.e}));
+ tok.forEach(k=>{if(k.t==='date'){cur=k.ds;pend.forEach(p=>put(cur,p));pend=[]}else if(cur)put(cur,k);else pend.push(k)});
+ // phone (Israeli)
+ const ph=T.match(/(?:\+?972[-\s]?|0)5\d[-\s]?\d{3}[-\s]?\d{4}/);if(ph)out.phone=ph[0].replace(/\s/g,'');
+ // ages: בן 10 / בת 8 / בני 6 ו-8 / גילאים 23, 30
+ const ages=[],rAge=/(?:בן|בת|בני|בנות|גיל|גילאי|גילאים|גילים)\s*[-:]?\s*((?:\d{1,2}(?:\s*(?:,|ו-?|\/|&)\s*)?)+)/g;
+ while((x=rAge.exec(T)))(x[1].match(/\d{1,2}/g)||[]).forEach(a=>{a=+a;if(a>=2&&a<=90)ages.push(a)});
+ if(ages.length)out.ages=ages;
+ const W={'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלושה':3,'שלוש':3,'ארבעה':4,'ארבע':4};
+ const st=T.match(/(\d|אחד|אחת|שני|שתי|שניים|שתיים|שלושה|שלוש|ארבעה|ארבע)\s*(?:משתתפים|משתתפות|תלמידים|תלמידות|ילדים|ילדות|אנשים|גולשים|גולשות|בנות|בנים)/);
+ out.students=st?(+st[1]||W[st[1]]):/(?:^|\s)זוג(?:\s|$)/.test(T)?2:ages.length||undefined;
+ // experience
+ if(/פעם ראשונה|פעם הראשונה|מתחיל|מתחילה|מתחילים|אין (?:להם |לו |לה )?ני?סיון|ללא ני?סיון|בלי ני?סיון|לא גלש|לא גלשו|לא גלשה/.test(T))out.exp=EXP1;
+ else if(/ני?סיון|גלש(?:ו|ה)? (?:כבר|בעבר|פעם)|יודע(?:ים|ת)? לגלוש|מתקדמ/.test(T))out.exp=EXP2;
+ // amounts: 400 יורו / 400€ / €400 / 1500 ש"ח; near "מקדמה" = deposit
+ const am=[],rAm=/(?:(\d{2,5})\s*(€|יורו|אירו|₪|שקל(?:ים)?|ש"ח|ש״ח|שח))|(?:(€|₪)\s*(\d{2,5}))/g;
+ while((x=rAm.exec(T))){const v=+(x[1]||x[4]),c=/€|יורו|אירו/.test(x[2]||x[3])?'€':'₪',before=T.slice(Math.max(0,x.index-25),x.index);
+  const rem=/נותר|נשאר|יתרה|יתרת|לתשלום|לשלם|במזומן/.test(before);am.push({v,c,rem,dep:!rem&&/מקדמה/.test(before),tot:!rem&&/סה"?כ|סה״כ|סך הכל|מחיר|עלות|ביחד|יחד/.test(before)})}
+ const dep=am.find(a=>a.dep),rem=am.find(a=>a.rem),tot=am.find(a=>a.tot)||am.filter(a=>!a.dep&&!a.rem).sort((a,b)=>b.v-a.v)[0];
+ const paid=/מקדמה[^.\n]{0,25}(?:שולמה|שולם|התקבלה|הועברה|קיבלתי)|(?:שילמ|העביר|העבירו)[^.\n]{0,25}מקדמה/.test(T);
+ if(rem){
+  // "נותר לתשלום 360" = the deposit was already paid, so total = what's left + the deposit (10% of the total if not written)
+  out.cur=rem.c;out.depSt='שולם';
+  if(tot&&dep){out.total=tot.v;out.dep=dep.v}
+  else if(tot){out.total=tot.v;out.dep=Math.max(0,tot.v-rem.v)}
+  else if(dep){out.dep=dep.v;out.total=rem.v+dep.v}
+  else{out.total=Math.round(rem.v/0.9);out.dep=out.total-rem.v}
+ }else{
+  if(tot){out.total=tot.v;out.cur=tot.c}else if(dep)out.cur=dep.c;
+  if(dep){out.dep=dep.v;if(paid)out.depSt='שולם'}
+ }
+ // name from a greeting: היי מאיה / שלום מאיה
+ const nm=T.match(/(?:^|\s)(?:היי|הי|שלום|אהלן|הלו)\s+([א-ת][א-ת'"]{1,14})/);if(nm&&!/^(לך|לכם|לכן|רב|ותודה|שוב)$/.test(nm[1]))out.name=nm[1];
+ return out;
+}
+// PARSER-END
+async function autoFill(){
+ const txt=$('#f-auto').value.trim(),n=$('#autonote'),btn=$('#autobtn');
+ if(!txt){n.textContent='הדבק הודעה קודם';return}
+ if(!sampleFn){
+  const d=parseMsg(txt,today());fillFrom(d);
+  const got=[d.lessons.length?(d.lessons.length===1?'שיעור אחד':d.lessons.length+' שיעורים'):'',d.name?'שם':'',d.phone?'טלפון':'',d.ages?'גילאים':'',d.exp?'ניסיון':'',d.total?'מחיר':'',d.dep?'מקדמה':''].filter(Boolean);
+  n.textContent=got.length?'מולא: '+got.join(', ')+'. בדוק את הפרטים והשלם מה שחסר.':'לא מצאתי פרטים בהודעה. אפשר למלא ידנית.';
+  return;
+ }
+ btn.disabled=true;n.textContent='קורא את ההודעה…';
+ const prompt='אתה מחלץ פרטי הזמנה לשיעורי סקי מהודעה. החזר JSON בלבד עם המפתחות: name (שם המזמין), phone (מספר טלפון כפי שמופיע, או ""), students (מספר תלמידים, 1 עד 4), ages (מערך גילאים של התלמידים, מספרים), exp (ניסיון בקצרה, למשל "יש ניסיון" או "מתחילים", או ""), total (הסכום שסוכם, מספר או null), cur ("€" או "₪" או null), dep (סכום מקדמה, מספר או null), depSt ("שולם" אם נאמר שהמקדמה שולמה, "הועבר לשירה לב" אם נאמר שהועברה לשירה לב, אחרת "ממתין"), note (הערות נוספות שלא נכנסו לשדות אחרים, או ""), lessons (מערך של {date:"YYYY-MM-DD",start:"HH:MM",end:"HH:MM"}). התאריך של היום הוא '+today()+'. אם השנה חסרה, בחר את התאריך הקרוב הבא. שעות בפורמט 24 שעות. מה שלא מופיע בהודעה השאר "" או null. ההודעה:\n'+txt;
+ try{fillFrom(await sampleFn.json(prompt,{modelTier:'quick'}));n.textContent='מולא. בדוק את הפרטים ותקן אם צריך.'}
+ catch(e){n.textContent=e&&e.code==='not_granted'?'צריך לאשר שימוש ב-Claude כדי למלא אוטומטית.':'לא הצלחתי למלא, נסה שוב או מלא ידנית.'}
+ btn.disabled=false;
+}
+function fillFrom(d){
+ const set=(id,v)=>{const e=$(id);if(e&&v!=null&&v!=='')e.value=v};
+ set('#f-name',d.name);set('#f-phone',d.phone);if(d.exp)setExp(...expSplit({exp:d.exp}));set('#f-note',d.note);
+ const ag=(d.ages||[]).map(x=>+x||''),n=Math.min(4,Math.max(1,+d.students||ag.length||1));
+ $('#f-n').value=n;$('#ages').innerHTML=ageHtml(n,ag);
+ if(d.cur==='€'||d.cur==='₪')$('#f-cur').value=d.cur;
+ const dp=$('#f-dep');
+ if(d.total!=null&&d.total!==''){$('#f-total').value=+d.total||'';if((d.dep==null||d.dep==='')&&!dp.dataset.manual)dp.value=Math.round((+d.total||0)*10)/100||''}
+ if(d.dep!=null&&d.dep!==''){dp.value=+d.dep||'';dp.dataset.manual='1'}
+ if(DEP.includes(d.depSt))$('#f-depst').value=d.depSt;
+ const L=(d.lessons||[]).map(l=>l&&({date:String(l.date||''),start:tm(l.start),end:tm(l.end)})).filter(l=>l&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&l.start&&l.end);
+ if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.querySelector('.s-date').value=l.date;r.querySelector('.s-st').value=l.start;r.querySelector('.s-en').value=l.end;r.querySelector('.s-dur').value=autoDur(l.start,l.end)})}
+ cash();
+}
+// ---- Name and phone from the phone's contacts.
+// Android Chrome (and iPhone Safari with the "Contact Picker API" feature flag on) opens the contacts list.
+// Otherwise: copy the number (or share the contact card and copy it) in the Contacts app, then tap the button to paste it.
+const PH_RE=/(?:\+|00)?\d[\d\s\-().]{6,}\d/;
+function parseContact(t){
+ t=String(t||'');const o={};
+ if(/BEGIN:VCARD/i.test(t)){const fn=t.match(/^FN[^:]*:(.+)$/mi),tel=t.match(/^(?:item\d+\.)?TEL[^:]*:(.+)$/mi);if(fn)o.name=fn[1].trim();if(tel)o.phone=tel[1].trim();return o}
+ const p=t.match(PH_RE);if(p)o.phone=p[0].replace(/[^\d+]/g,'');
+ const n=t.replace(PH_RE,'').split('\n').map(s=>s.trim()).filter(s=>s&&!/\d{3}/.test(s))[0];if(n&&n.length<=40)o.name=n;
+ return o;
+}
+async function pickContact(){
+ const note=$('#pcnote'),put=o=>{const nm=$('#f-name'),ph=$('#f-phone');if(o.name&&nm&&!nm.value.trim())nm.value=o.name;if(o.phone&&ph)ph.value=o.phone;if(note)note.textContent=o.phone?'✓ נוסף':'לא מצאתי מספר טלפון'};
+ if(navigator.contacts&&navigator.contacts.select){
+  try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(r&&r[0])put({name:(r[0].name||[])[0],phone:(r[0].tel||[])[0]});return}catch(e){}
+ }
+ try{const t=await navigator.clipboard.readText(),o=parseContact(t);if(o.phone){put(o);return}}catch(e){}
+ if(note)note.textContent='באנשי הקשר: לחיצה ארוכה על המספר ← "העתקה", ואז לחיצה כאן שוב.';
+}
+// ---- Signed booking terms: a tick + the signed file (PDF or photo), kept privately in Supabase Storage under the user's own folder.
+// A booking can have several signed files (one per participant, for example): b.tfs = [{path,name}].
+let formTfs=[],formBid='';
+function tfUi(){const w=$('#tfw');if(!w)return;w.innerHTML=formTfs.map((f,i)=>`<div class="tfl"><span class="sub">קובץ${formTfs.length>1?' '+(i+1):''}: ${esc(f.name)}</span><button type="button" class="linkb" data-act="viewTf" data-id="" data-i="${i}">צפייה</button><button type="button" class="linkb" data-act="rmTf" data-i="${i}">הסרה</button></div>`).join('')+`<label class="ghost">${formTfs.length?'+ צירוף קובץ חתום נוסף':'צירוף הקובץ החתום'}<input type="file" id="f-tf" accept="application/pdf,image/*" multiple hidden></label><span class="sub" id="tfmsg"></span>`}
+async function upTf(files){
+ if(!files||!files.length||!user)return;const m=()=>$('#tfmsg')||{};
+ for(const f of files){
+  if(f.size>10*1024*1024){m().textContent='הקובץ '+f.name+' גדול מדי (עד 10MB)';continue}
+  const ext=((f.name.match(/\.([a-z0-9]{1,5})$/i)||[])[1]||'pdf').toLowerCase(),path=user.id+'/'+(editId||formBid||uid())+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+'.'+ext;
+  m().textContent='מעלה…';
+  const{error}=await sb.storage.from('terms').upload(path,f,{contentType:f.type||undefined});
+  if(error){m().textContent='ההעלאה של '+f.name+' נכשלה, נסה שוב.';continue}
+  formTfs.push({path,name:f.name});const c=$('#f-terms');if(c)c.checked=true;tfUi();
+ }
+}
+async function viewTf(id,i){
+ const t=id?tfsOf(S.bookings.find(b=>b.id===id)||{})[+i||0]:formTfs[+i||0];if(!t)return;
+ const w=window.open('','_blank');
+ const{data,error}=await sb.storage.from('terms').createSignedUrl(t.path,600);
+ if(error||!data){if(w)w.close();setStatus('לא הצלחתי לפתוח את הקובץ');return}
+ if(w)w.location=data.signedUrl;else location.href=data.signedUrl;
+}
+const rmFiles=fs=>{const p=fs.filter(Boolean).map(f=>f.path);if(p.length&&sb&&user)sb.storage.from('terms').remove(p).catch(()=>{})};
+let delAsk=null;
+function doDel(a,id){const before=S.bookings.slice();if(a==='del')S.lessons=S.lessons.filter(x=>x.id!==id);else{S.bookings=S.bookings.filter(x=>x.id!==id);S.lessons=S.lessons.filter(x=>x.bid!==id)}S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id));rmFiles(before.filter(b=>!S.bookings.includes(b)).flatMap(tfsOf));save()}
+// After editing a booking: lessons already in Google Calendar that moved or were removed need updating there too.
+function showCalUpd(name,upd){
+ const w=x=>fmtD(x.date)+', '+x.start+'–'+x.end;
+ $('#askq').hidden=true;$('#askl').hidden=true;$('#askc').hidden=false;$('#ask').hidden=false;$('#askcname').textContent=name;
+ $('#askclist').innerHTML=upd.map(({o,n})=>`<div class="card sess"><div class="nm">${n?'השיעור זז':'השיעור הוסר'}</div><div class="sub">היה: ${w(o)}${n?'<br>עכשיו: '+w(n):''}</div><div class="acts"><a class="ibtn" href="${dayUrl(o)}" target="_blank" rel="noopener">${icoCal} מחיקת הישן ביומן</a>${n?`<a class="ibtn" data-act="cal" data-id="${n.id}" href="${calUrl(n)}" target="_blank" rel="noopener">${icoCal} הוספת המועד החדש</a>`:''}</div></div>`).join('');
+}
+function askUi(on,name){const o=$('#ask');o.hidden=!on;$('#askq').hidden=false;$('#askl').hidden=true;$('#askc').hidden=true;if(on)$('#asktxt').textContent='למחוק גם מהיומן שלך ב-Google Calendar'+(name?' (של '+name+')':'')+'?'}
+function showLinks(d){$('#askq').hidden=true;$('#askc').hidden=true;$('#askl').hidden=false;$('#ask').hidden=false;$('#askname').textContent=d.name;$('#asklist').innerHTML=d.ls.map(l=>{const[y,m,dd]=l.date.split('-').map(Number);return `<a class="btn full" style="margin-bottom:8px;text-align:center" href="https://calendar.google.com/calendar/r/day/${y}/${m}/${dd}" target="_blank" rel="noopener">${fmtD(l.date)}, ${l.start}–${l.end}</a>`}).join('')}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const a=b.dataset.act,id=b.dataset.id;
+ if(a==='authMode'){keepEmail();authMode=id;authMsg='';render();return}
+ if(a==='acct'){openAcct();return}
+ if(a==='acctClose'){$('#acctm').hidden=true;return}
+ if(a==='exp'){exportFile();return}
+ if(a==='logout'){logout();return}
+ if(a==='impNo'){impData=null;$('#impq').innerHTML='';return}
+ if(a==='tplIns'){const t=$('#tpl');if(t){const s=t.selectionStart??t.value.length,e2=t.selectionEnd??s;t.value=t.value.slice(0,s)+id+t.value.slice(e2);t.focus();t.selectionStart=t.selectionEnd=s+id.length;tplLive();save()}return}
+ if(a==='tplReset'){S.tpl='';save();render();return}
+ if(a==='retry'){if(user)load();return}
+ if(a==='addPay'||a==='addTip'){addPay(id,b,a==='addTip');return}
+ if(a==='delPay'){if(confirmId!==id){confirmId=id;render();return}confirmId=null;const x=S.bookings.find(y=>y.id===b.dataset.b);if(x){x.pays=(x.pays||[]).filter(p=>p.id!==id);save()}render();return}
+ if(a==='viewTf'){viewTf(id,b.dataset.i);return}
+ if(a==='rmTf'){formTfs.splice(+b.dataset.i||0,1);tfUi();return}
+ if(a==='pickC'){pickContact();return}
+ if(a==='unrem'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=false;save()}render();return}
+ if(a==='impYes'){if(impData){S={bookings:impData.bookings,lessons:impData.lessons,blocks:impData.blocks||[],tpl:impData.tpl||S.tpl||'',tplU:S.tplU,set:S.set,setU:S.setU,del:S.del||{}};mig();tab='lessons';adding=false;editId=null;calD=null;save();impData=null;$('#impq').innerHTML='<div class="okmsg">✓ הנתונים יובאו</div>';render()}return}
+ if(a==='tab'){tab=id;adding=false;editId=null;confirmId=null;calMenu=null;blkForm=false}
+ else if(a==='addBlk'){blkForm=true;calSel=null}
+ else if(a==='cancelBlk')blkForm=false;
+ else if(a==='saveBlk'){if(!saveBlk())return}
+ else if(a==='delBlk'){if(confirmId!==id)confirmId=id;else{confirmId=null;calSel=null;const x=(S.blocks||[]).find(y=>y.id===id),rm=new Set(x?bkGroup(x).map(y=>y.id):[id]);S.blocks=(S.blocks||[]).filter(y=>!rm.has(y.id));save()}}
+ else if(a==='edit'){editId=id;tab='lessons';adding=false;confirmId=null;formTfs=tfsOf(S.bookings.find(x=>x.id===id)||{}).slice();window.scrollTo(0,0)}
+ else if(a==='addB'){adding=true;editId=null;formBid=uid();formTfs=[]}
+ else if(a==='cancel'){adding=false;editId=null}
+ else if(a==='calDay'){calD=id;calSel=null}
+ else if(a==='calV'){calV=id;calSel=null}
+ else if(a==='calPick')calSel=calSel===id?null:id;
+ else if(a==='calGo'){calD=id;calV='day';calSel=null}
+ else if(a==='calNav'){calSel=null;const[y,m]=calD.split('-').map(Number);if(calV==='month'){const x=new Date(y,m-1+(+id),1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'),fl=S.lessons.filter(l=>l.date.startsWith(k)).sort(cmp)[0];calD=fl?fl.date:k+'-01'}else calD=addD(calD,(+id)*(calV==='week'?7:1))}
+ else if(a==='calToday'){calD=today();calSel=null}
+ else if(a==='qClear'){q='';qa={};render();return}
+ else if(a==='qAdv'){qAdv=!qAdv;const p=$('.qadv');if(p)p.hidden=!qAdv;b.classList.toggle('on',qAdv);b.setAttribute('aria-pressed',qAdv);return}
+ else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
+ else if(a==='qPay'){tab='pay';payOpen.add(id);render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
+ else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
+ else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')){b.classList.add('done');b.removeAttribute('data-act')}calMenu=null;setTimeout(render,400);return}
+ else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
+ else if(a==='autoFill'){autoFill();return}
+ else if(a==='addSess'){addSess();return}
+ else if(a==='rmSess'){b.closest('.sess').remove();$$('#sess .sl').forEach((x,j)=>x.textContent='שיעור '+(j+1));return}
+ else if(a==='del'||a==='delB'){
+  if(confirmId!==id)confirmId=id;
+  else{confirmId=null;const ids=a==='del'?[id]:S.lessons.filter(x=>x.bid===id).map(x=>x.id),cl=S.lessons.filter(x=>ids.includes(x.id)&&x.cal);
+   if(cl.length){const bk=a==='del'?bOf(cl[0]):(S.bookings.find(x=>x.id===id)||{});delAsk={a,id,name:bk.name||'',ls:cl.slice().sort(cmp).map(x=>({date:x.date,start:x.start,end:x.end}))};askUi(true,bk.name||'')}
+   else doDel(a,id)}
+ }
+ else if(a==='askYes'||a==='askNo'||a==='askCancel'||a==='askDone'){const d=delAsk;delAsk=null;askUi(false);if(d&&(a==='askYes'||a==='askNo')){doDel(d.a,d.id);if(a==='askYes')showLinks(d)}}
+ else if(a==='saveB'){if(!saveBooking())return}
+ render();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.classList.contains('qf')){qLive();return}
+ if(t.id==='impf'){readImp(t.files[0]);return}
+ if(t.closest('.padd')){payPrev(t.closest('.det'));return}
+ if(t.id==='f-tf'){const fs=[...t.files];t.value='';upTf(fs);return}
+ if(t.id==='tpl'){tplLive();save();return}
+ if(t.id==='myname'){S.set=Object.assign({},S.set,{name:t.value.trim()});save();render();return}
+ if(t.id==='remd'){S.set=Object.assign({},S.set,{remDays:+t.value});save();render();return}
+ if(t.id==='bk-all'){bkAllUi(t.checked);return}
+ if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';bkAllUi(c.checked)}return}
+ if(t.id==='bk-date'){const o=$('#bk-to');if(o&&(!o.value||o.value<t.value))o.value=t.value;return}
+ if(t.id==='f-expt'){setExp(t.value,$('#f-expd').value);return}
+ if(t.id==='f-n'){$('#ages').innerHTML=ageHtml(+t.value,$$('.f-age').map(i=>i.value))}
+ else if(t.classList.contains('s-st')||t.classList.contains('s-en')){const r=t.closest('.sess'),s=r.querySelector('.s-st').value,en=r.querySelector('.s-en').value;if(s&&en)r.querySelector('.s-dur').value=autoDur(s,en)}
+ else if(t.dataset.f){const b=S.bookings.find(x=>x.id===t.dataset.id);if(b){b[t.dataset.f]=t.tagName==='SELECT'?t.value:(+t.value||0);save();render()}}
+ cash();
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.classList.contains('qf')){qLive();return}if(t.id==='tpl'){tplLive();return}if(t.closest&&t.closest('.padd')){payPrev(t.closest('.det'));return}if(t.id==='f-dep')t.dataset.manual='1';else if(t.id==='f-total'){const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round((+t.value||0)*10)/100||''}cash()});
+
+// ---- Calendar swipe: like the arrows (Hebrew direction): swipe right = next, swipe left = previous.
+let swX=null,swY=0,swT=0;
+const mainEl=$('#main');
+mainEl.addEventListener('touchstart',e=>{const p=e.touches[0];swX=null;
+ if(tab!=='cal'||e.touches.length>1||blkForm||!e.target.closest('#calbody')||e.target.closest('input,select,textarea,.card'))return;
+ if(p.clientX<24||p.clientX>innerWidth-24)return; // leave the screen edges to the phone's own back gesture
+ swX=p.clientX;swY=p.clientY;swT=Date.now()},{passive:true});
+mainEl.addEventListener('touchend',e=>{if(swX===null)return;const p=e.changedTouches[0],dx=p.clientX-swX,dy=p.clientY-swY;swX=null;
+ if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-swT>800)return;
+ const n=dx>0?1:-1,b=document.querySelector(`[data-act=calNav][data-id="${n}"]`);if(!b)return;
+ b.click();const cb=$('#calbody');if(cb)cb.classList.add(n>0?'swl':'swr'); // only the calendar itself slides
+},{passive:true});
+// sampleFn stays null: auto-fill uses the free pattern reader (parseMsg). An AI version could plug in here later.
+let sampleFn=null;
+render();
+if(sb)sb.auth.onAuthStateChange((ev,session)=>{
+ const u=session&&session.user;
+ // Supabase advises not to call other Supabase methods inside this callback, hence setTimeout.
+ setTimeout(()=>{
+  authReady=true;
+  if(ev==='PASSWORD_RECOVERY'){recovery=true;user=u;render();return}
+  if(u&&(!user||user.id!==u.id))start(u);
+  else if(!u&&user){user=null;S={bookings:[],lessons:[]};render()}
+  else if(!u)render();
+ },0);
+});
+// No offline mode any more: remove the old offline helper (service worker) and its saved copies.
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
+</script>
+</body>
+</html>
