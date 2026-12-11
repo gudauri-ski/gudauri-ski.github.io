@@ -742,7 +742,7 @@ function bookingForm(){return `<div class="card">${1?`<div class="autofill"><lab
 <div class="ages" id="ages">${ageHtml(1)}</div>
 <h3>שיעורים</h3><div id="sess">${sessRow(1)}</div><div class="acts"><button class="ghost" data-act="addSess">+ הוספת שיעור נוסף להזמנה</button></div>
 <h3>תשלום</h3>
-<div class="row"><div><label for="f-total">סכום שסוכם</label><input id="f-total" type="number" inputmode="numeric" min="0"></div><div><label for="f-cur">מטבע</label><select id="f-cur"><option value="€">יורו €</option><option value="₪">שקל ₪</option></select></div></div>
+<div class="row"><div><label for="f-total">סכום שסוכם (אוטומטי)</label><input id="f-total" type="number" inputmode="numeric" min="0"></div><div><label for="f-cur">מטבע</label><select id="f-cur"><option value="€">יורו €</option><option value="₪">שקל ₪</option></select></div></div>
 <div class="row"><div><label for="f-dep">סכום מקדמה (10% אוטומטי)</label><input id="f-dep" type="number" inputmode="numeric" min="0"></div><div><label for="f-depst">מקדמה</label><select id="f-depst">${DEP.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
 <div class="cashline">נשאר לתשלום במזומן: <b id="f-cash">€0</b></div>
 <h3>תנאי הזמנה</h3><label class="chkl"><input type="checkbox" id="f-terms"> חתם על תנאי הזמנת השיעור</label><div class="tfile" id="tfw"></div>
@@ -927,7 +927,10 @@ const grp=o=>Object.entries(o).filter(([,v])=>v).map(([c,v])=>money(r2(v),c)).jo
 const dFull=d=>d?new Date(d+'T00:00').toLocaleDateString('he-IL'):'';
 const firstD=b=>{const l=S.lessons.filter(x=>x.bid===b.id).sort(cmp)[0];return l?l.date:''};
 const bMonth=b=>firstD(b).slice(0,7);
+const nB=n=>n===1?'הזמנה אחת':n+' הזמנות';
 const hrsOf=L=>L.reduce((s,l)=>s+(+l.dur||0),0);
+// Average per hour: agreed totals of euro bookings / hours of their lessons.
+const avgH=B=>{let t=0,h=0;B.forEach(b=>{if(b.cur!=='€'||!(+b.total))return;const bh=hrsOf(S.lessons.filter(l=>l.bid===b.id));if(bh){t+=+b.total;h+=bh}});return h?money(Math.round(t/h),'€'):''};
 // Money rows for a group of bookings: deposits (received / passed to Shira Lev), cash by currency, cash in euros, still due.
 function moneyRows(B,L,hours){
  const dep={},sl={},cash={},due={},tips={};let cashEur=0,other=false;
@@ -936,7 +939,7 @@ function moneyRows(B,L,hours){
   (b.pays||[]).forEach(p=>{const k=CUR[p.c];if(p.tip){tips[k]=(tips[k]||0)+ +p.a;return}cash[k]=(cash[k]||0)+ +p.a;cashEur+=pEur(p);if(p.c!=='EUR')other=true});
   const r=remOf(b);if(r)due[b.cur]=(due[b.cur]||0)+r});
  const h=hrsOf(L),row=(t,v)=>`<div class="mrow"><span>${t}</span><b>${v}</b></div>`;
- return (hours?row('הזמנות',B.length)+row('שיעורים',L.length)+row('שעות הדרכה',h):'')
+ return (hours?row('הזמנות',B.length)+row('שיעורים',L.length)+row('שעות הדרכה',h)+(avgH(B)?row('ממוצע לשעה',avgH(B)):''):'')
   +row('מקדמות שהתקבלו',grp(dep)||'—')+(grp(sl)?row('מקדמות שהועברו לשירה לב',grp(sl)):'')
   +row('מזומן',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
   +(other?row('מזומן בשווי יורו',money(r2(cashEur),'€')):'')
@@ -952,6 +955,7 @@ function vPay(){
  const pastH=hrsOf(L.filter(l=>l.date<today()));
  h+=`<div class="card hours"><div><div class="sub">שעות הדרכה סגורות</div>${pastH?`<div class="sub">מתוכן ${pastH} כבר היו</div>`:''}</div><b>${hrsOf(L)}</b></div>`;
  h+=`<div class="card hours"><div><div class="sub">הזמנות סגורות</div></div><b>${S.bookings.length}</b></div>`;
+ if(avgH(S.bookings))h+=`<div class="card hours"><div><div class="sub">ממוצע לשעה</div><div class="sub">לפי הסכומים שסוכמו</div></div><b>${avgH(S.bookings)}</b></div>`;
  if(!S.bookings.length)return h+'<div class="empty">אין הזמנות עדיין.</div>';
  h+=`<div class="card">${moneyRows(S.bookings,L,false)}</div>`;
  h+='<h2>הזמנות</h2>';
@@ -973,10 +977,10 @@ ${(b.pays||[]).length?`<div class="plist">${b.pays.map(p=>payItem(b,p)).join('')
  const seasonOf=d=>{if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return m===12?String(y):m<=4?String(y-1):''};
  const ss=[...new Set(S.lessons.map(l=>seasonOf(l.date)).filter(Boolean))].sort().reverse();
  if(ss.length){h+='<h2>לפי עונה</h2>';ss.forEach(s=>{const B=S.bookings.filter(b=>seasonOf(firstD(b))===s),SL=S.lessons.filter(l=>seasonOf(l.date)===s),k='s'+s;
-  h+=`<details class="ent pay mon" data-m="${k}"${monOpen.has(k)?' open':''}><summary><b>עונת <bdi dir="ltr">${s}–${+s+1}</bdi></b><span>${B.length} הזמנות · ${hrsOf(SL)} שעות</span>${icoChev}</summary><div class="det"><div class="sub" style="margin-bottom:4px">דצמבר ${s} עד אפריל ${+s+1}</div>${moneyRows(B,SL,true)}</div></details>`})}
+  h+=`<details class="ent pay mon" data-m="${k}"${monOpen.has(k)?' open':''}><summary><b>עונת <bdi dir="ltr">${s}–${+s+1}</bdi></b><span>${nB(B.length)} · ${hrsOf(SL)} שעות</span>${icoChev}</summary><div class="det"><div class="sub" style="margin-bottom:4px">דצמבר ${s} עד אפריל ${+s+1}</div>${moneyRows(B,SL,true)}</div></details>`})}
  const ms=[...new Set(S.lessons.map(l=>l.date.slice(0,7)).concat(S.bookings.map(bMonth)).filter(Boolean))].sort();
  if(ms.length){h+='<h2>לפי חודש</h2>';ms.forEach(m=>{const B=S.bookings.filter(b=>bMonth(b)===m),ML=S.lessons.filter(l=>l.date.startsWith(m)),t=new Date(m+'-01T00:00').toLocaleDateString('he-IL',{month:'long',year:'numeric'});
-  h+=`<details class="ent pay mon" data-m="${m}"${monOpen.has(m)?' open':''}><summary><b>${t}</b><span>${B.length} הזמנות · ${hrsOf(ML)} שעות</span>${icoChev}</summary><div class="det">${moneyRows(B,ML,true)}</div></details>`})}
+  h+=`<details class="ent pay mon" data-m="${m}"${monOpen.has(m)?' open':''}><summary><b>${t}</b><span>${nB(B.length)} · ${hrsOf(ML)} שעות</span>${icoChev}</summary><div class="det">${moneyRows(B,ML,true)}</div></details>`})}
  return h;
 }
 // Live preview while typing a payment: its value in euros by that day's rate.
@@ -1050,6 +1054,7 @@ function render(){
  updNet();
  if(!loaded){$('#main').innerHTML='<div class="empty">'+(netErr?'אין חיבור לאינטרנט.':'טוען את היומן…')+'</div>';return}
  $('#main').innerHTML=tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay();
+ if(adding&&!editId&&$('#f-total')&&!$('#f-total').value){autoPrice();cash()}
  {const sh=sheetHtml();if(sh!==lastSh&&shDy===null){$('#sheet').innerHTML=sh;lastSh=sh}document.body.classList.toggle('shopen',!!sh);shNew=false}
  if(editId&&tab==='lessons'){const eb=S.bookings.find(x=>x.id===editId);if(eb)fillForm(eb)}
  tfUi();
@@ -1067,6 +1072,10 @@ function addSess(){
  const n=box.lastElementChild;n.querySelector('.s-date').value=addD(last.querySelector('.s-date').value,1);
  ['s-st','s-en','s-dur'].forEach(c=>setT(n.querySelector('.'+c),last.querySelector('.'+c).value));
 }
+// Auto price: 60€ an hour for one person + 20€ an hour for each extra person, by the hours of all lessons.
+// Stops once the total is typed by hand (or comes from an existing booking / pasted message).
+const PRICE1=60,PRICE_ADD=20;
+function autoPrice(){const t=$('#f-total');if(!t||t.dataset.manual||$('#f-cur').value!=='€')return;const h=$$('#sess .s-dur').reduce((a,x)=>a+(+x.value||0),0),n=+$('#f-n').value||1,v=h*(PRICE1+PRICE_ADD*(n-1));t.value=v||'';const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round(v*10)/100||''}
 const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value!=='ממתין'?d:0)),$('#f-cur').value)};
 function setExp(t,d){const s=$('#f-expt');if(!s)return;s.value=t||'';$('#f-expd').value=d||'';$('#expdw').hidden=s.value!==EXP2}
 function fillForm(b){
@@ -1074,7 +1083,7 @@ function fillForm(b){
  $('#f-name').value=b.name;$('#f-phone').value=b.phone||'';
  $('#f-n').value=b.n||1;$('#ages').innerHTML=ageHtml(+$('#f-n').value,b.ages||[]);
  setExp(...expSplit(b));$('#f-note').value=b.note||'';$('#f-terms').checked=!!b.terms;
- $('#f-total').value=b.total||'';$('#f-cur').value=b.cur;$('#f-dep').value=b.dep||'';$('#f-depst').value=b.depSt;$('#f-dep').dataset.manual='1';
+ $('#f-total').value=b.total||'';$('#f-cur').value=b.cur;$('#f-dep').value=b.dep||'';$('#f-depst').value=b.depSt;$('#f-dep').dataset.manual='1';if(b.total)$('#f-total').dataset.manual='1';
  const L=S.lessons.filter(l=>l.bid===b.id).sort(cmp);
  if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.dataset.id=l.id;r.querySelector('.s-date').value=l.date;setT(r.querySelector('.s-st'),l.start);setT(r.querySelector('.s-en'),l.end);r.querySelector('.s-dur').value=l.dur})}
  $('[data-act=saveB]').textContent='שמירת שינויים';cash();
@@ -1184,12 +1193,12 @@ function fillFrom(d){
  $('#f-n').value=n;$('#ages').innerHTML=ageHtml(n,ag);
  if(d.cur==='€'||d.cur==='₪')$('#f-cur').value=d.cur;
  const dp=$('#f-dep');
- if(d.total!=null&&d.total!==''){$('#f-total').value=+d.total||'';if((d.dep==null||d.dep==='')&&!dp.dataset.manual)dp.value=Math.round((+d.total||0)*10)/100||''}
+ if(d.total!=null&&d.total!==''){$('#f-total').value=+d.total||'';$('#f-total').dataset.manual='1';if((d.dep==null||d.dep==='')&&!dp.dataset.manual)dp.value=Math.round((+d.total||0)*10)/100||''}
  if(d.dep!=null&&d.dep!==''){dp.value=+d.dep||'';dp.dataset.manual='1'}
  if(DEP.includes(d.depSt))$('#f-depst').value=d.depSt;
  const L=(d.lessons||[]).map(l=>l&&({date:String(l.date||''),start:tm(l.start),end:tm(l.end)})).filter(l=>l&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&l.start&&l.end);
  if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.querySelector('.s-date').value=l.date;setT(r.querySelector('.s-st'),l.start);setT(r.querySelector('.s-en'),l.end);r.querySelector('.s-dur').value=autoDur(l.start,l.end)})}
- cash();
+ autoPrice();cash();
 }
 // ---- Name and phone from the phone's contacts.
 // Android Chrome (and iPhone Safari with the "Contact Picker API" feature flag on) opens the contacts list.
@@ -1295,8 +1304,8 @@ document.addEventListener('click',e=>{
  else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')){b.classList.add('done');b.removeAttribute('data-act')}calMenu=null;setTimeout(render,400);return}
  else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
  else if(a==='autoFill'){autoFill();return}
- else if(a==='addSess'){addSess();return}
- else if(a==='rmSess'){b.closest('.sess').remove();$$('#sess .sl').forEach((x,j)=>x.textContent='שיעור '+(j+1));return}
+ else if(a==='addSess'){addSess();autoPrice();cash();return}
+ else if(a==='rmSess'){b.closest('.sess').remove();$$('#sess .sl').forEach((x,j)=>x.textContent='שיעור '+(j+1));autoPrice();cash();return}
  else if(a==='del'||a==='delB'){
   if(confirmId!==id)confirmId=id;
   else{confirmId=null;sheetL=null;const ids=a==='del'?[id]:S.lessons.filter(x=>x.bid===id).map(x=>x.id),cl=S.lessons.filter(x=>ids.includes(x.id)&&x.cal);
@@ -1323,9 +1332,10 @@ document.addEventListener('change',e=>{
  if(t.id==='f-n'){$('#ages').innerHTML=ageHtml(+t.value,$$('.f-age').map(i=>i.value))}
  else if(t.classList.contains('s-st')||t.classList.contains('s-en')){const r=t.closest('.sess'),s=r.querySelector('.s-st').value,en=r.querySelector('.s-en').value;if(s&&en)r.querySelector('.s-dur').value=autoDur(s,en)}
  else if(t.dataset.f){const b=S.bookings.find(x=>x.id===t.dataset.id);if(b){b[t.dataset.f]=t.tagName==='SELECT'?t.value:(+t.value||0);save();render()}}
+ if(t.id==='f-n'||t.id==='f-cur'||t.closest('#sess'))autoPrice();
  cash();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.classList.contains('qf')){qLive();return}if(t.id==='tpl'){tplLive();return}if(t.closest&&t.closest('.padd')){payPrev(t.closest('.det'));return}if(t.id==='f-dep')t.dataset.manual='1';else if(t.id==='f-total'){const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round((+t.value||0)*10)/100||''}cash()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'||t.classList.contains('qf')){qLive();return}if(t.id==='tpl'){tplLive();return}if(t.closest&&t.closest('.padd')){payPrev(t.closest('.det'));return}if(t.id==='f-dep')t.dataset.manual='1';else if(t.id==='f-total'){if(t.value)t.dataset.manual='1';else delete t.dataset.manual;const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=Math.round((+t.value||0)*10)/100||''}cash()});
 
 // ---- Calendar swipe: like the arrows (Hebrew direction): swipe right = next, swipe left = previous.
 let swX=null,swY=0,swT=0;
