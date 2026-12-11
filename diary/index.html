@@ -373,7 +373,8 @@ nav button[aria-current=true] svg{animation:navpop .32s ease-out}
 .ibtn.ico{width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}
 /* Lesson details window: the card shows only time, name and students; tapping it opens everything */
 .lesson.tap{cursor:pointer;transition:transform .12s}
-.lesson.tap:active{transform:scale(.985)}
+.lesson.tap:active,.rcard.tap:active{transform:scale(.985)}
+.rcard.tap{cursor:pointer;transition:transform .12s}
 .lesson.tap .nm{padding-inline-end:26px;min-height:0}
 .lesson .go{position:absolute;inset-block-start:50%;inset-inline-end:14px;transform:translateY(-50%);color:var(--mute);display:flex}
 .lesson .go svg{width:20px;height:20px}
@@ -570,6 +571,7 @@ async function start(u){
  try{const c=localStorage.getItem(LK());if(c)S=JSON.parse(c)}catch(e){}
  if(!S.bookings)S={bookings:[],lessons:[]};
  mig();prev=snap(S);tab=(t=>['cal','remind','pay'].includes(t)?t:'lessons')(new URLSearchParams(location.search).get('tab'));adding=false;editId=null;calD=null;calSel=null;confirmId=null;
+ {const ql=new URLSearchParams(location.search).get('l');if(ql&&S.lessons.some(x=>x.id===ql)){sheetL=ql;shNew=true}}
  await load();
 }
 // Online only: the diary is shown only after the cloud copy is read. Without internet a full-screen notice covers the app.
@@ -839,7 +841,7 @@ const remList=()=>S.bookings.map(b=>({b,l:nextOf(b.id)})).filter(x=>x.l&&x.l.dat
 const remCard=(b,l,top)=>{const p=waNum(b),when=`${l.date===today()?'היום':fmtD(l.date)}, ${l.start}–${l.end}`;
  const btn=!p?`<button class="ghost" style="font-size:.78rem;padding:4px 10px" data-act="edit" data-id="${b.id}">הוסף מספר טלפון כדי לשלוח תזכורת</button>`
   :(b.rem?`<button class="ptag ok" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn wa':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שליחת תזכורת</a>`)+`<a class="ibtn ico" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa}</a>`;
- return `<div class="card rcard${top?' due':''}"><div class="when"><b>${l.start}</b><span>${l.date===today()?'היום':fmtS(l.date)}</span><span>עד ${l.end}</span></div><div class="info"><div class="nm">${esc(b.name)}</div><div class="acts">${btn}</div></div></div>`};
+ return `<div class="card rcard tap${top?' due':''}" data-act="openL" data-id="${l.id}" role="button" tabindex="0" aria-label="פרטי השיעור של ${esc(b.name)}"><div class="when"><b>${l.start}</b><span>${l.date===today()?'היום':fmtS(l.date)}</span><span>עד ${l.end}</span></div><div class="info"><div class="nm">${esc(b.name)}</div>${facts(b)}<div class="acts">${btn}</div></div></div>`};
 // ---- Phone notifications (Web Push). The phone's push address is kept in S.set.push (synced with the diary);
 // a GitHub Action in gudauri-ski/diary-backups sends the reminder when it's time (remDays before the lesson).
 const VAPID_PUB='BFv2u0-TvNqMofILDbPL8auSgDKnNLvCFFjIl7D_KaOdTx9lpgZ9Nc0H7Nu-YUheFmMh-Tv5xstLoAm-ZV641tg';
@@ -1010,7 +1012,7 @@ document.addEventListener('touchend',()=>{if(shDy===null||!shBox)return;const b=
  b.style.transition='transform .2s ease-out';const ov=b.parentElement;if(ov)ov.style.transition='background-color .2s';
  if(dy>b.offsetHeight/4||fast){b.style.transform='translateY(100%)';if(ov)ov.style.backgroundColor='rgba(0,0,0,0)';setTimeout(closeSheet,190)}
  else{b.style.transform='';if(ov)ov.style.backgroundColor='';render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetL){closeSheet();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.lesson.tap')){e.preventDefault();openSheet(e.target.dataset.id)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetL){closeSheet();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tap[data-act=openL]')){e.preventDefault();openSheet(e.target.dataset.id)}});
 function render(){
  const out=!user||recovery;
  document.body.classList.toggle('noauth',out);$('#acct').hidden=out;
