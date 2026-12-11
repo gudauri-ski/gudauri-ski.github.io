@@ -352,7 +352,7 @@ nav button[aria-current=true] svg{animation:navpop .32s ease-out}
 .tagrow .ptag,.tagrow .nt{margin:0}
 .tagrow .nt[open]{flex-basis:100%}
 .lesson .nm{display:block}
-.mtn{height:56px;bottom:22px}
+.mtn{height:100px;bottom:22px;max-width:640px;margin-inline:auto}@media (min-width:700px){.mtn{-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}}
 /* Reminders page */
 .pushc{margin-top:14px;background:var(--card);border-radius:20px;padding:14px 16px}
 .pushc .ph{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--brand)}
@@ -406,7 +406,7 @@ body.shopen{overflow:hidden}
 </head>
 <body>
 <header>
-<svg class="mtn" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V44l70-26 52 18 74-32 66 28 50-14 88 26V60z" fill="#fff" opacity=".08"/></svg>
+<svg class="mtn" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path stroke-opacity=".38" stroke-width="1.8" vector-effect="non-scaling-stroke" d="M-5 92C40 88 70 80 92 66C110 54 124 34 140 20C145 16 149 16 153 20C170 38 186 58 210 66C222 70 232 66 242 58C252 50 260 48 270 54C300 72 350 84 405 88"/><path stroke-opacity=".3" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M131 30L137 34L143 29L149 35L156 30"/></g></svg>
 
 <div class="hd"><svg class="logo" viewBox="10 10 46 52" aria-hidden="true"><rect class="cv" x="15" y="14" width="36" height="46" rx="6"/><rect class="pg" x="20" y="19" width="26" height="36" rx="3"/><path class="fl" d="M40 22v10M35 27h10M36.5 23.5l7 7M43.5 23.5l-7 7"/><path class="mt" d="M21 51 L29.5 34 L34.5 42 L38 37.5 L45 51 Z"/><path class="sn" d="M29.5 34 L32 38 L30.5 37.2 L29.5 39 L28.3 37.3 L26.8 39.1 Z"/><g class="rg"><circle cx="15" cy="26" r="2.3"/><circle cx="15" cy="37" r="2.3"/><circle cx="15" cy="48" r="2.3"/></g></svg><div class="ttl"><h1 id="htitle">יומן שיעורי סקי</h1><div id="hdate"></div></div><button class="acctb" id="acct" data-act="acct" aria-label="החשבון שלי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
 </header>
@@ -725,8 +725,9 @@ const bkOn=d=>(S.blocks||[]).filter(x=>x.date===d).sort((a,c)=>(a.all?'':a.start
 // An event over several days is saved as one entry per day sharing the same g (group); deleting removes the whole group.
 const bkGroup=x=>(S.blocks||[]).filter(y=>x.g?y.g===x.g:y.id===x.id).sort((a,c)=>a.date.localeCompare(c.date));
 const bkDetail=x=>{const G=bkGroup(x),d=G.length>1?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date)+' ('+G.length+' ימים)':fmtD(x.date);return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bkName(x))}</div><div class="det"><div>${d}, ${bkWhen(x)}</div>${x.title?`<div class="sub">${esc(x.kind)}</div>`:''}<div class="acts">${del(x.id,'delBlk')}</div></div></div>`};
-let blkForm=false;
-const blkFormHtml=()=>`<div class="card" style="margin-top:12px"><div class="nm">הוספת אירוע</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${calD||today()}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${calD||today()}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול"><label class="chkl"><input type="checkbox" id="bk-all"> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="12:00"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="13:00"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">שמירה ביומן</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`;
+// blkEdit = id of the event being edited (null = adding a new one). A multi-day event is edited as one group.
+let blkForm=false,blkEdit=null;
+const blkFormHtml=()=>{const x=blkEdit&&(S.blocks||[]).find(y=>y.id===blkEdit),G=x?bkGroup(x):[],v=x?{kind:x.kind,from:G[0].date,to:G[G.length-1].date,title:x.title||'',all:!!x.all,st:x.start||'12:00',en:x.end||'13:00'}:{kind:BK_KINDS[0],from:calD||today(),to:calD||today(),title:'',all:false,st:'12:00',en:'13:00'};return `<div class="card" style="margin-top:12px"><div class="nm">${x?'עריכת אירוע':'הוספת אירוע'}</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option${k===v.kind?' selected':''}>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${v.from}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${v.to}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול" value="${esc(v.title)}"><label class="chkl"><input type="checkbox" id="bk-all"${v.all?' checked':''}> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="${v.st}"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="${v.en}"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">${x?'שמירת השינויים':'שמירה ביומן'}</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`};
 // "All day" fills the working hours 10:00–17:00 (they can still be changed).
 function bkAllUi(on){const s=$('#bk-st'),e=$('#bk-en');if(!s)return;if(on){s.value='10:00';e.value='17:00'}else if(s.value==='10:00'&&e.value==='17:00'){s.value='12:00';e.value='13:00'}}
 function saveBlk(){
@@ -736,6 +737,7 @@ function saveBlk(){
  if(!(start&&end&&start<end)){e.textContent='שעת הסיום צריכה להיות אחרי שעת ההתחלה';return false}
  const days=[];for(let d=date;d<=to&&days.length<60;d=addD(d,1))days.push(d);
  const g=days.length>1?uid():'',title=$('#bk-title').value.trim();
+ if(blkEdit){const o=(S.blocks||[]).find(y=>y.id===blkEdit),rm=new Set(o?bkGroup(o).map(y=>y.id):[blkEdit]);S.blocks=(S.blocks||[]).filter(y=>!rm.has(y.id));blkEdit=null}
  days.forEach(d=>(S.blocks=S.blocks||[]).push(Object.assign({id:uid(),kind,title,date:d,all,start,end},g?{g}:{})));
  blkForm=false;calD=date;save();return true;
 }
@@ -969,8 +971,13 @@ let sheetL=null,shNew=false,lastSh='';
 const icoX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function openSheet(id){sheetL=id;shNew=true;confirmId=null;try{history.pushState({sh:1},'')}catch(e){}render()}
 function closeSheet(){if(history.state&&history.state.sh){history.back();return}sheetL=null;confirmId=null;render()}
+// Details window for a calendar event (break / day off / other). The pencil opens the event form filled in.
+function bkSheet(x){
+ const G=bkGroup(x),kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`,multi=G.length>1,rng=multi?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date):'';
+ return `<div class="shov${shNew?' anim':''}" data-act="shClose"><div class="shbox" data-act="shIn" role="dialog" aria-modal="true" aria-label="פרטי האירוע"><div class="shgrab"></div><div class="shhd"><div style="flex:1;min-width:0"><div class="nm">${esc(bkName(x))}</div><div class="sub">${multi?rng:(x.date===today()?'היום':fmtD(x.date))} · ${bkWhen(x)}</div></div><button class="shb" data-act="editBlk" data-id="${x.id}" aria-label="עריכת האירוע" title="עריכה">${icoEdit}</button><button class="shb" data-act="shClose" aria-label="סגירה">${icoX}</button></div><div class="shsec"><h4>פרטים</h4>${kv('סוג',esc(x.kind))}${x.title?kv('שם',esc(x.title)):''}${kv(multi?'תאריכים':'תאריך',multi?rng+' ('+G.length+' ימים)':fmtD(x.date))}${kv('שעות',bkWhen(x))}</div><button class="ghost danger shdel" data-act="delBlk" data-id="${x.id}">${confirmId===x.id?'בטוח? לחיצה נוספת תמחק':(multi?'מחיקת האירוע (כל הימים)':'מחיקת האירוע')}</button></div></div>`;
+}
 function sheetHtml(){
- const l=sheetL&&S.lessons.find(x=>x.id===sheetL);if(!l)return '';
+ const l=sheetL&&S.lessons.find(x=>x.id===sheetL);if(!l){const x=sheetL&&(S.blocks||[]).find(y=>y.id===sheetL);return x?bkSheet(x):''}
  const b=bOf(l),L=S.lessons.filter(x=>x.bid===b.id).sort(cmp),a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1,p=waNum(b),
   kv=(k,v,c)=>`<div class="kv${c?' '+c:''}"><span>${k}</span><b>${v}</b></div>`,sec=(t,x)=>`<div class="shsec"><h4>${t}</h4>${x}</div>`;
  let h=`<div class="shov${shNew?' anim':''}" data-act="shClose"><div class="shbox" data-act="shIn" role="dialog" aria-modal="true" aria-label="פרטי השיעור"><div class="shgrab"></div>
@@ -1226,17 +1233,18 @@ document.addEventListener('click',e=>{
  if(a==='pushTest'){navigator.serviceWorker.ready.then(r=>r.showNotification('בדיקה: ההתראות עובדות',{body:'כך תיראה התראה לפני שיעור.',icon:'icon-192.png',dir:'rtl',lang:'he'}));try{localStorage.setItem('push-tested','1')}catch(e){}setStatus('נשלחה התראת בדיקה. ההגדרה הושלמה');setTimeout(render,2500);return}
  if(a==='unrem'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=false;save()}render();return}
  if(a==='impYes'){if(impData){S={bookings:impData.bookings,lessons:impData.lessons,blocks:impData.blocks||[],tpl:impData.tpl||S.tpl||'',tplU:S.tplU,set:S.set,setU:S.setU,del:S.del||{}};mig();tab='lessons';adding=false;editId=null;calD=null;save();impData=null;$('#impq').innerHTML='<div class="okmsg">✓ הנתונים יובאו</div>';render()}return}
- if(a==='tab'){sheetL=null;tab=id;adding=false;editId=null;confirmId=null;calMenu=null;blkForm=false}
- else if(a==='addBlk'){blkForm=true;calSel=null}
- else if(a==='cancelBlk')blkForm=false;
+ if(a==='tab'){sheetL=null;tab=id;adding=false;editId=null;confirmId=null;calMenu=null;blkForm=false;blkEdit=null}
+ else if(a==='addBlk'){blkForm=true;blkEdit=null;calSel=null}
+ else if(a==='editBlk'){sheetL=null;confirmId=null;tab='cal';blkForm=true;blkEdit=id;calSel=null;window.scrollTo(0,0)}
+ else if(a==='cancelBlk'){blkForm=false;blkEdit=null}
  else if(a==='saveBlk'){if(!saveBlk())return}
- else if(a==='delBlk'){if(confirmId!==id)confirmId=id;else{confirmId=null;calSel=null;const x=(S.blocks||[]).find(y=>y.id===id),rm=new Set(x?bkGroup(x).map(y=>y.id):[id]);S.blocks=(S.blocks||[]).filter(y=>!rm.has(y.id));save()}}
+ else if(a==='delBlk'){if(confirmId!==id)confirmId=id;else{confirmId=null;calSel=null;sheetL=null;const x=(S.blocks||[]).find(y=>y.id===id),rm=new Set(x?bkGroup(x).map(y=>y.id):[id]);S.blocks=(S.blocks||[]).filter(y=>!rm.has(y.id));save()}}
  else if(a==='edit'){sheetL=null;editId=id;tab='lessons';adding=false;confirmId=null;formTfs=tfsOf(S.bookings.find(x=>x.id===id)||{}).slice();window.scrollTo(0,0)}
  else if(a==='addB'){adding=true;editId=null;formBid=uid();formTfs=[]}
  else if(a==='cancel'){adding=false;editId=null}
  else if(a==='calDay'){calD=id;calSel=null}
  else if(a==='calV'){calV=id;calSel=null}
- else if(a==='calPick'){if(S.lessons.some(x=>x.id===id)){openSheet(id);return}calSel=calSel===id?null:id}
+ else if(a==='calPick'){if(S.lessons.some(x=>x.id===id)||(S.blocks||[]).some(x=>x.id===id)){openSheet(id);return}calSel=calSel===id?null:id}
  else if(a==='calGo'){calD=id;calV='day';calSel=null}
  else if(a==='calNav'){calSel=null;const[y,m]=calD.split('-').map(Number);if(calV==='month'){const x=new Date(y,m-1+(+id),1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'),fl=S.lessons.filter(l=>l.date.startsWith(k)).sort(cmp)[0];calD=fl?fl.date:k+'-01'}else calD=addD(calD,(+id)*(calV==='week'?7:1))}
  else if(a==='calToday'){calD=today();calSel=null}
