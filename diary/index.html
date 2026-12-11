@@ -68,6 +68,8 @@ input[type=date],input[type=time]{min-width:0;max-width:100%;-webkit-appearance:
 #err{color:var(--danger);font-size:.88rem;min-height:1.2em;margin-top:8px}
 .empty{text-align:center;color:var(--mute);padding:28px 8px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.mtab{padding:8px 6px;overflow-x:auto}.mtab table{width:100%;border-collapse:collapse;font-size:.8rem;text-align:center}.mtab td:last-child{min-width:0}.ent .ent{background:var(--card);margin-bottom:6px}.ent .ent summary{padding:9px 12px}
+.mtab th,.mtab td{padding:7px 3px;white-space:nowrap;text-align:center;min-width:0;border-bottom:0}.mtab thead th{color:var(--mute);font-weight:500;font-size:.72rem}.mtab tbody th{text-align:start;font-weight:700;color:var(--brand)}.mtab tbody tr+tr{border-top:1px solid var(--line,rgba(0,0,0,.08))}.mtab td{font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.stats .card{margin:0;padding:10px 12px}.stats small{display:block;color:var(--mute);font-size:.75rem}.stats b{display:block;font-weight:800;font-size:1.15rem;color:var(--brand)}
 .sum .card{margin:0}.sum small{color:var(--mute);display:block;font-size:.82rem}
 .sum b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:1.4rem}.sum .due b{color:var(--accent)}
@@ -181,7 +183,7 @@ nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inlin
 /* ---- Payments: collapsed bookings, payments in 4 currencies, summary by month ---- */
 .pay summary b{font-size:1rem}
 .chev{width:20px;height:20px;color:var(--mute);transition:transform .2s;flex:none}
-.pay[open] .chev{transform:rotate(-90deg)}
+.pay[open]>summary .chev{transform:rotate(-90deg)}
 .pay .det .acts .trash{position:static}
 .plist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .pitem{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:.9rem}
@@ -959,7 +961,15 @@ function vPay(){
  h+='<h2>נתונים</h2><div class="stats">'+tile('שעות הדרכה',hrsOf(L),pastH?`מתוכן ${pastH} היו`:'')+tile('הזמנות',S.bookings.length)+tile('ממוצע לשעה',avgH(S.bookings)||'—')+'</div>';
  if(!S.bookings.length)return h+'<div class="empty">אין הזמנות עדיין.</div>';
  h+=`<div class="card">${moneyRows(S.bookings,L,false)}</div>`;
- h+='<h2>הזמנות</h2>';
+ // By month as one small table: bookings count in the month of their first lesson, hours by each lesson's own date.
+ const ms=[...new Set(S.lessons.map(l=>l.date.slice(0,7)).concat(S.bookings.map(bMonth)).filter(Boolean))].sort();
+ if(ms.length){h+='<h2>לפי חודש</h2><div class="card mtab"><table><thead><tr><th>חודש</th><th>הזמנות</th><th>שעות</th><th>לשעה</th><th>התקבל</th><th>ממתין</th></tr></thead><tbody>';
+  ms.forEach(m=>{const B=S.bookings.filter(b=>bMonth(b)===m),ML=S.lessons.filter(l=>l.date.startsWith(m)),t=new Date(m+'-01T00:00').toLocaleDateString('he-IL',{month:'long'}),rec={},due={};
+   B.forEach(b=>{const a=recOf(b),r=remOf(b);if(a)rec[b.cur]=(rec[b.cur]||0)+a;if(r)due[b.cur]=(due[b.cur]||0)+r});
+   h+=`<tr><th>${t}</th><td>${B.length}</td><td>${hrsOf(ML)}</td><td>${avgH(B)||'—'}</td><td>${grp(rec)||'—'}</td><td>${grp(due)||'—'}</td></tr>`});
+  h+='</tbody></table></div>'}
+ // Clients: folded into one row with an arrow; open it to see every booking.
+ h+=`<details class="ent pay mon" data-m="clients"${monOpen.has('clients')?' open':''}><summary><b>לקוחות</b><span>${S.bookings.length}</span>${icoChev}</summary><div class="det">`;
  S.bookings.slice().sort((x,y)=>firstD(x).localeCompare(firstD(y))).forEach(b=>{const r=remOf(b),f=(k,v)=>`data-f="${k}" data-id="${b.id}" value="${v||''}"`,bl=S.lessons.filter(l=>l.bid===b.id).sort(cmp);
   h+=`<details class="ent pay" data-b="${b.id}"${payOpen.has(b.id)?' open':''}><summary><b>${esc(b.name)}</b>${icoChev}</summary><div class="det">
 <div class="sub">${bl.map(l=>fmtS(l.date)+' '+l.start+'–'+l.end).join(' · ')}</div>
@@ -973,15 +983,7 @@ ${(b.pays||[]).length?`<div class="plist">${b.pays.map(p=>payItem(b,p)).join('')
 <div class="remain">נשאר לתשלום במזומן: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
 <div class="sub" style="margin-top:6px">תנאי הזמנה: ${b.terms?'✓ נחתם':'לא נחתם'}${tfsOf(b).map((f,i,a)=>` · <button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${a.length>1?' '+(i+1):''}</button>`).join('')}</div>
 <div class="acts">${edt(b.id)}${del(b.id,'delB')}</div></div></details>`});
- // By month: each booking counts in the month of its first lesson; hours count by each lesson's own date.
- // Season = December to April. A season is named by its December year (2026 = Dec 2026 – Apr 2027).
- const seasonOf=d=>{if(!d)return '';const y=+d.slice(0,4),m=+d.slice(5,7);return m===12?String(y):m<=4?String(y-1):''};
- const ss=[...new Set(S.lessons.map(l=>seasonOf(l.date)).filter(Boolean))].sort().reverse();
- if(ss.length){h+='<h2>לפי עונה</h2>';ss.forEach(s=>{const B=S.bookings.filter(b=>seasonOf(firstD(b))===s),SL=S.lessons.filter(l=>seasonOf(l.date)===s),k='s'+s;
-  h+=`<details class="ent pay mon" data-m="${k}"${monOpen.has(k)?' open':''}><summary><b>עונת <bdi dir="ltr">${s}–${+s+1}</bdi></b><span>${nB(B.length)} · ${hrsOf(SL)} שעות</span>${icoChev}</summary><div class="det"><div class="sub" style="margin-bottom:4px">דצמבר ${s} עד אפריל ${+s+1}</div>${moneyRows(B,SL,true)}</div></details>`})}
- const ms=[...new Set(S.lessons.map(l=>l.date.slice(0,7)).concat(S.bookings.map(bMonth)).filter(Boolean))].sort();
- if(ms.length){h+='<h2>לפי חודש</h2>';ms.forEach(m=>{const B=S.bookings.filter(b=>bMonth(b)===m),ML=S.lessons.filter(l=>l.date.startsWith(m)),t=new Date(m+'-01T00:00').toLocaleDateString('he-IL',{month:'long',year:'numeric'});
-  h+=`<details class="ent pay mon" data-m="${m}"${monOpen.has(m)?' open':''}><summary><b>${t}</b><span>${nB(B.length)} · ${hrsOf(ML)} שעות</span>${icoChev}</summary><div class="det">${moneyRows(B,ML,true)}</div></details>`})}
+ h+='</div></details>';
  return h;
 }
 // Live preview while typing a payment: its value in euros by that day's rate.
@@ -1300,7 +1302,7 @@ document.addEventListener('click',e=>{
  else if(a==='qClear'){q='';qa={};render();return}
  else if(a==='qAdv'){qAdv=!qAdv;const p=$('.qadv');if(p)p.hidden=!qAdv;b.classList.toggle('on',qAdv);b.setAttribute('aria-pressed',qAdv);return}
  else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
- else if(a==='qPay'){tab='pay';payOpen.add(id);render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
+ else if(a==='qPay'){tab='pay';payOpen.add(id);monOpen.add('clients');render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
  else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
  else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')){b.classList.add('done');b.removeAttribute('data-act')}calMenu=null;setTimeout(render,400);return}
  else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
