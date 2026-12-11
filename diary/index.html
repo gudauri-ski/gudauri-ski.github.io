@@ -659,7 +659,7 @@ const del=(id,a)=>`<button class="trash${confirmId===id?' on':''}" data-act="${a
 // Notes stay closed (one small line) and open on tap, so they don't take room on the main page.
 const noteB=b=>b.note?`<details class="nt"><summary>${icoNote}הערות</summary><div>${esc(b.note)}</div></details>`:'';
 // Booking facts as short "label: value" lines (students, ages, experience) instead of one comma sentence.
-const facts=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1,r=[];if(n>1)r.push(['גולשים',n]);if(a.length)r.push([a.length>1?'גילאים':'גיל',a.length>1?a.slice(0,-1).join(', ')+' ו־'+a[a.length-1]:a[0]]);if(b.exp)r.push(['ניסיון',expTxt(b)]);
+const facts=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1,r=[];if(n>1)r.push(['גולשים',n]);if(a.length)r.push([a.length>1?'גילאים':'גיל',a.join(', ')]);if(b.exp)r.push(['ניסיון',expTxt(b)]);
  return r.length?`<div class="facts">${r.map(([k,v])=>`<div><span>${k}:</span> ${esc(v)}</div>`).join('')}</div>`:''};
 // Round initial for each customer (4 shades of blue, chosen from the name so it stays the same).
 const avatar=n=>{const s=String(n||'').trim(),c=s?[...s][0]:'?';let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%4;return `<span class="av av${h}" aria-hidden="true">${esc(c)}</span>`};
@@ -956,7 +956,7 @@ function sheetHtml(){
  let h=`<div class="shov${shNew?' anim':''}" data-act="shClose"><div class="shbox" data-act="shIn" role="dialog" aria-modal="true" aria-label="פרטי השיעור"><div class="shgrab"></div>
 <div class="shhd"><div style="flex:1;min-width:0"><div class="nm">${esc(b.name)}</div><div class="sub">${l.date===today()?'היום':fmtD(l.date)} · ${l.start}–${l.end} · ${dh(l.dur)}</div></div><button class="shb" data-act="edit" data-id="${b.id}" aria-label="עריכת ההזמנה" title="עריכה">${icoEdit}</button><button class="shb" data-act="shClose" aria-label="סגירה">${icoX}</button></div>`;
  h+=`<div class="acts">${act(l)}${p?`<a class="ibtn" href="tel:${esc(b.phone)}"><bdi dir="ltr">${esc(b.phone)}</bdi></a>`:''}</div>`;
- h+=sec('גולשים',kv('מספר גולשים',n)+(a.length?kv(a.length>1?'גילאים':'גיל',esc(a.length>1?a.slice(0,-1).join(', ')+' ו־'+a[a.length-1]:a[0])):'')+(b.exp?kv('ניסיון',esc(expTxt(b))):''));
+ h+=sec('גולשים',kv('מספר גולשים',n)+(a.length?kv(a.length>1?'גילאים':'גיל',esc(a.join(', '))):'')+(b.exp?kv('ניסיון',esc(expTxt(b))):''));
  if(L.length>1)h+=sec('כל השיעורים בהזמנה ('+L.length+')',L.map(x=>kv(fmtS(x.date),x.start+'–'+x.end,x.id===l.id?'cur':'')).join(''));
  if(+b.total){const r=remOf(b),tips=(b.pays||[]).filter(x=>x.tip);
   h+=sec('תשלום',kv('סכום שסוכם',money(b.total,b.cur))+(+b.dep?kv('מקדמה',money(b.dep,b.cur)+' · '+esc(b.depSt||'')):'')+kv('שולם עד עכשיו',money(r2(paidOf(b)),b.cur))+`<div class="kv"><span>נשאר לתשלום</span><b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>`+(tips.length?kv('טיפים',tips.map(x=>(CUR[x.c]||'')+x.a).join(', ')):''))}
