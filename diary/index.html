@@ -585,6 +585,25 @@ document.addEventListener('visibilitychange',()=>{
  else if(user&&!recovery&&!dirty&&!saving)pull().then(ch=>{if(dirty)flush();if(ch&&!adding&&!editId)render()}).catch(()=>{});
 });
 addEventListener('pagehide',()=>{dirty=true;flush()});
+// ---- Self-update. The app opened from the iPhone home screen can keep showing an old copy of this page.
+// On opening (and each time it comes back to the screen) it downloads the page fresh; if the code differs
+// from what is running, it reloads once, but never in the middle of filling the booking form or saving.
+let updAt=0;
+async function updCheck(){
+ if(Date.now()-updAt<30000)return;updAt=Date.now();
+ try{
+  const me=[...document.querySelectorAll('script:not([src])')].map(x=>x.textContent).sort((a,b)=>b.length-a.length)[0]||'';
+  const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;
+  const html=(await r.text()).replace(/\r\n/g,'\n');
+  if(me.length<1000||html.includes(me.trim()))return;
+  let last=0;try{last=+sessionStorage.getItem('ski-upd')||0}catch(e){}
+  if(Date.now()-last<120000)return;
+  const go=()=>{if(adding||editId||saving){setTimeout(go,5000);return}if(dirty)flush();try{sessionStorage.setItem('ski-upd',Date.now())}catch(e){}setTimeout(()=>location.reload(),dirty?1500:0)};
+  go();
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});
+setTimeout(updCheck,3000);
 
 // ---- Login screen
 function vAuth(){
