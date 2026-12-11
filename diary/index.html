@@ -436,6 +436,10 @@ const first=n=>(n||'').trim().split(/\s+/)[0];
 const hh=t=>t.endsWith(':00')?String(+t.slice(0,2)):t;
 const dh=h=>h===1?'שעה':h===2?'שעתיים':h+' שעות';
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+// Time pickers: a list every 5 minutes (07:00–21:00). A time outside the list (old data) is added so it is not lost.
+const TOPTS=(()=>{let o='';for(let m=420;m<=1260;m+=5)o+='<option>'+String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+'</option>';return o})();
+const tOpts=v=>{const o=TOPTS.replace('<option>'+v+'<','<option selected>'+v+'<');return o===TOPTS&&v?'<option selected>'+v+'</option>'+o:o};
+function setT(el,v){if(!el)return;if(v&&![...el.options].some(o=>o.value===String(v)))el.add(new Option(v,v),0);el.value=v}
 const autoDur=(s,e)=>{let h=(mins(e)-mins(s))/60;if(h>=5)h-=1;return Math.min(6,Math.max(1,Math.round(h)))};
 const cmp=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
 const bOf=l=>S.bookings.find(b=>b.id===l.bid)||{};
@@ -698,7 +702,7 @@ const card=l=>{const b=bOf(l);return `<div class="card lesson tap" data-act="ope
 const row=l=>{const b=bOf(l);return `<tr><td>${fmtS(l.date)}</td><td>${l.start}–${l.end}</td><td>${dh(l.dur)}</td><td>${esc(b.name)}</td><td>${esc((b.ages||[]).filter(Boolean).join(', '))}</td><td>${esc(expTxt(b))}</td><td class="tact">${act(l,1)}${edt(l.bid)}${del(l.id,'del')}</td><td>${noteB(b)}</td></tr>`};
 const table=a=>`<div class="tw"><table><thead><tr><th>תאריך</th><th>שעות</th><th>משך</th><th>מזמין</th><th>גיל</th><th>ניסיון</th><th></th><th>הערות</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`;
 
-const sessRow=i=>`<div class="card sess"><b class="sl">שיעור ${i}</b>${i>1?'<button class="ghost danger" style="float:inline-end" data-act="rmSess">הסרה</button>':''}<div class="row"><div><label>תאריך</label><input type="date" class="s-date" value="${today()}"></div><div><label>משך (שעות)</label><select class="s-dur">${[1,2,3,4,5,6].map(h=>`<option value="${h}"${h===2?' selected':''}>${h}</option>`).join('')}</select></div></div><div class="row"><div><label>שעת התחלה</label><input type="time" class="s-st" value="09:00"></div><div><label>שעת סיום</label><input type="time" class="s-en" value="11:00"></div></div></div>`;
+const sessRow=i=>`<div class="card sess"><b class="sl">שיעור ${i}</b>${i>1?'<button class="ghost danger" style="float:inline-end" data-act="rmSess">הסרה</button>':''}<div class="row"><div><label>תאריך</label><input type="date" class="s-date" value="${today()}"></div><div><label>משך (שעות)</label><select class="s-dur">${[1,2,3,4,5,6].map(h=>`<option value="${h}"${h===2?' selected':''}>${h}</option>`).join('')}</select></div></div><div class="row"><div><label>שעת התחלה</label><select class="s-st">${tOpts('09:00')}</select></div><div><label>שעת סיום</label><select class="s-en">${tOpts('11:00')}</select></div></div></div>`;
 const ageHtml=(n,v=[])=>Array.from({length:n},(_,i)=>`<div><label>גיל תלמיד${n>1?' '+(i+1):''}</label><input type="number" inputmode="numeric" min="1" class="f-age" value="${v[i]||''}"></div>`).join('');
 function bookingForm(){return `<div class="card">${1?`<div class="autofill"><label for="f-auto" style="margin-top:0">מילוי אוטומטי</label><textarea id="f-auto" rows="4" placeholder="הדבק כאן את ההודעה ששלחת ללקוח, למשל: אז קבענו ל22.1 בין 14-16 וב23.1 בין 12-13"></textarea><div class="acts"><button class="btn" id="autobtn" data-act="autoFill">מלא מההודעה</button><span class="sub" id="autonote"></span></div></div>`:''}<label for="f-name">שם המזמין</label><input id="f-name" autocomplete="off">
 <label for="f-phone">מספר טלפון</label><input id="f-phone" type="tel" inputmode="tel">
@@ -727,7 +731,7 @@ const bkGroup=x=>(S.blocks||[]).filter(y=>x.g?y.g===x.g:y.id===x.id).sort((a,c)=
 const bkDetail=x=>{const G=bkGroup(x),d=G.length>1?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date)+' ('+G.length+' ימים)':fmtD(x.date);return `<div class="card" style="margin-top:12px"><div class="nm">${esc(bkName(x))}</div><div class="det"><div>${d}, ${bkWhen(x)}</div>${x.title?`<div class="sub">${esc(x.kind)}</div>`:''}<div class="acts">${del(x.id,'delBlk')}</div></div></div>`};
 // blkEdit = id of the event being edited (null = adding a new one). A multi-day event is edited as one group.
 let blkForm=false,blkEdit=null;
-const blkFormHtml=()=>{const x=blkEdit&&(S.blocks||[]).find(y=>y.id===blkEdit),G=x?bkGroup(x):[],v=x?{kind:x.kind,from:G[0].date,to:G[G.length-1].date,title:x.title||'',all:!!x.all,st:x.start||'12:00',en:x.end||'13:00'}:{kind:BK_KINDS[0],from:calD||today(),to:calD||today(),title:'',all:false,st:'12:00',en:'13:00'};return `<div class="card" style="margin-top:12px"><div class="nm">${x?'עריכת אירוע':'הוספת אירוע'}</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option${k===v.kind?' selected':''}>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${v.from}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${v.to}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול" value="${esc(v.title)}"><label class="chkl"><input type="checkbox" id="bk-all"${v.all?' checked':''}> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><input type="time" id="bk-st" value="${v.st}"></div><div><label for="bk-en">עד שעה</label><input type="time" id="bk-en" value="${v.en}"></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">${x?'שמירת השינויים':'שמירה ביומן'}</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`};
+const blkFormHtml=()=>{const x=blkEdit&&(S.blocks||[]).find(y=>y.id===blkEdit),G=x?bkGroup(x):[],v=x?{kind:x.kind,from:G[0].date,to:G[G.length-1].date,title:x.title||'',all:!!x.all,st:x.start||'12:00',en:x.end||'13:00'}:{kind:BK_KINDS[0],from:calD||today(),to:calD||today(),title:'',all:false,st:'12:00',en:'13:00'};return `<div class="card" style="margin-top:12px"><div class="nm">${x?'עריכת אירוע':'הוספת אירוע'}</div><label for="bk-kind">סוג</label><select id="bk-kind">${BK_KINDS.map(k=>`<option${k===v.kind?' selected':''}>${k}</option>`).join('')}</select><div class="row"><div><label for="bk-date">מתאריך</label><input type="date" id="bk-date" value="${v.from}"></div><div><label for="bk-to">עד תאריך</label><input type="date" id="bk-to" value="${v.to}"></div></div><label for="bk-title">שם (לא חובה)</label><input id="bk-title" placeholder="למשל: ארוחת צהריים, רופא, טיול" value="${esc(v.title)}"><label class="chkl"><input type="checkbox" id="bk-all"${v.all?' checked':''}> כל היום (10:00–17:00)</label><div class="row" id="bk-times"><div><label for="bk-st">משעה</label><select id="bk-st">${tOpts(v.st)}</select></div><div><label for="bk-en">עד שעה</label><select id="bk-en">${tOpts(v.en)}</select></div></div><div id="bkerr" class="sub" style="color:var(--danger)"></div><div class="acts"><button class="btn" data-act="saveBlk">${x?'שמירת השינויים':'שמירה ביומן'}</button><button class="ghost" data-act="cancelBlk">ביטול</button></div></div>`};
 // "All day" fills the working hours 10:00–17:00 (they can still be changed).
 function bkAllUi(on){const s=$('#bk-st'),e=$('#bk-en');if(!s)return;if(on){s.value='10:00';e.value='17:00'}else if(s.value==='10:00'&&e.value==='17:00'){s.value='12:00';e.value='13:00'}}
 function saveBlk(){
@@ -1030,7 +1034,7 @@ function addSess(){
  const box=$('#sess'),rows=box.querySelectorAll('.sess'),last=rows[rows.length-1];
  box.insertAdjacentHTML('beforeend',sessRow(rows.length+1));
  const n=box.lastElementChild;n.querySelector('.s-date').value=addD(last.querySelector('.s-date').value,1);
- ['s-st','s-en','s-dur'].forEach(c=>n.querySelector('.'+c).value=last.querySelector('.'+c).value);
+ ['s-st','s-en','s-dur'].forEach(c=>setT(n.querySelector('.'+c),last.querySelector('.'+c).value));
 }
 const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value!=='ממתין'?d:0)),$('#f-cur').value)};
 function setExp(t,d){const s=$('#f-expt');if(!s)return;s.value=t||'';$('#f-expd').value=d||'';$('#expdw').hidden=s.value!==EXP2}
@@ -1041,13 +1045,14 @@ function fillForm(b){
  setExp(...expSplit(b));$('#f-note').value=b.note||'';$('#f-terms').checked=!!b.terms;
  $('#f-total').value=b.total||'';$('#f-cur').value=b.cur;$('#f-dep').value=b.dep||'';$('#f-depst').value=b.depSt;$('#f-dep').dataset.manual='1';
  const L=S.lessons.filter(l=>l.bid===b.id).sort(cmp);
- if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.dataset.id=l.id;r.querySelector('.s-date').value=l.date;r.querySelector('.s-st').value=l.start;r.querySelector('.s-en').value=l.end;r.querySelector('.s-dur').value=l.dur})}
+ if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.dataset.id=l.id;r.querySelector('.s-date').value=l.date;setT(r.querySelector('.s-st'),l.start);setT(r.querySelector('.s-en'),l.end);r.querySelector('.s-dur').value=l.dur})}
  $('[data-act=saveB]').textContent='שמירת שינויים';cash();
 }
 function saveBooking(){
  const name=$('#f-name').value.trim();if(!name){err('הכנס שם המזמין');return false}
  const rows=$$('#sess .sess').map(r=>({id:r.dataset.id||'',date:r.querySelector('.s-date').value,start:r.querySelector('.s-st').value,end:r.querySelector('.s-en').value,dur:+r.querySelector('.s-dur').value}));
  if(rows.some(r=>!r.date||!r.start||!r.end)){err('חסרים תאריך או שעות באחד השיעורים');return false}
+ if(rows.some(r=>mins(r.end)<=mins(r.start))){err('שעת הסיום צריכה להיות אחרי שעת ההתחלה');return false}
  const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:+$('#f-dep').value||0,depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
  const oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
  // Lessons of this booking that were already in Google Calendar, to spot the ones that moved or were removed.
@@ -1152,7 +1157,7 @@ function fillFrom(d){
  if(d.dep!=null&&d.dep!==''){dp.value=+d.dep||'';dp.dataset.manual='1'}
  if(DEP.includes(d.depSt))$('#f-depst').value=d.depSt;
  const L=(d.lessons||[]).map(l=>l&&({date:String(l.date||''),start:tm(l.start),end:tm(l.end)})).filter(l=>l&&/^\d{4}-\d{2}-\d{2}$/.test(l.date)&&l.start&&l.end);
- if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.querySelector('.s-date').value=l.date;r.querySelector('.s-st').value=l.start;r.querySelector('.s-en').value=l.end;r.querySelector('.s-dur').value=autoDur(l.start,l.end)})}
+ if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.querySelector('.s-date').value=l.date;setT(r.querySelector('.s-st'),l.start);setT(r.querySelector('.s-en'),l.end);r.querySelector('.s-dur').value=autoDur(l.start,l.end)})}
  cash();
 }
 // ---- Name and phone from the phone's contacts.
