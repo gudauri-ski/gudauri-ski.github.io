@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="יומן סקי">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;700&family=Secular+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Assistant:wght@400;500;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f3f7fa;--card:#fff;--ink:#10283a;--mute:#5b7183;--line:#d9e3ea;--brand:#1d5f8a;--onbrand:#fff;--accent:#e8502e;--ok:#1b7a52;--okbg:#dff3ea;--danger:#d33;
@@ -224,17 +224,148 @@ nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inlin
 .pkc{font-size:.85rem;padding:6px 10px;margin-top:6px}
 #offl{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:30;text-align:center}
 #offl[hidden]{display:none}
+.facts{margin-top:4px;font-size:.9rem;line-height:1.55;color:var(--ink)}
+.facts span{color:var(--mute)}
+.nt{margin-top:8px}
+.nt summary{display:inline-flex;margin:0;align-items:center;gap:6px;font-size:.82rem;font-weight:500;color:var(--brand);text-decoration:none;background:var(--tint);border-radius:99px;padding:3px 12px}
+.nt summary::after{content:"";width:6px;height:6px;border-inline-end:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.nt[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.nt[open] summary{margin:0 0 6px}
+.nt div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.9rem;color:var(--ink);line-height:1.55}
+/* ---- Style C (2026-12-11): blue header with the big day + date, Rubik everywhere, light-blue cards, orange only for what needs attention ---- */
+:root{--bg:#fff;--card:#fff;--ink:#122036;--mute:#66768c;--line:#e1e8f2;--brand:#1546a0;--band:#1546a0;--accent:#f26b1d;--sky:#eaf0fa;--tint:#eaf0fa;--tint2:#d8e4f6;--field:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1626;--card:#132238;--ink:#e8eef7;--mute:#9fb0c6;--line:#24364f;--brand:#8db6f2;--band:#10305f;--accent:#ff9a57;--sky:#16273f;--tint:#1b2f4b;--tint2:#22395a;--field:#0f1c2e}}
+:root[data-theme="dark"]{--bg:#0b1626;--card:#132238;--ink:#e8eef7;--mute:#9fb0c6;--line:#24364f;--brand:#8db6f2;--band:#10305f;--accent:#ff9a57;--sky:#16273f;--tint:#1b2f4b;--tint2:#22395a;--field:#0f1c2e}
+body{font-family:Rubik,Assistant,Arial,sans-serif;background:var(--bg);font-size:16px}
+header{max-width:none;margin:0;background:var(--band);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,calc(50% - 294px)) 44px}
+.hd{position:relative;align-items:flex-end;gap:12px}
+.logo{display:none}
+.ttl{flex:1;min-width:0}
+h1{font-family:inherit;font-weight:800;font-size:2.15rem;line-height:.98;letter-spacing:-.02em;color:#fff;margin:0}
+body.noauth h1{font-size:2rem}
+#hdate{color:rgba(255,255,255,.85);font-size:.9rem;font-weight:500;margin-top:10px}
+.acctb{position:absolute;top:0;inset-inline-end:0;margin:0;border-color:rgba(255,255,255,.4);color:#fff;background:transparent}
+.acctb:hover{background:rgba(255,255,255,.12)}
+main{position:relative;background:var(--bg);border-radius:26px 26px 0 0;margin-top:-24px;padding-top:8px}
+h2{font-family:inherit;font-weight:700;font-size:.92rem;color:var(--brand);margin:22px 4px 8px}
+details>summary{font-weight:500}
+.card{border:0;border-radius:18px;background:var(--sky);box-shadow:none;padding:14px 16px}
+.card.sess{background:var(--card);border:1px solid var(--line)}
+.ent,.tw,.empty{border:0;background:var(--sky);box-shadow:none;border-radius:18px}
+.lesson{align-items:flex-start;gap:14px}
+.when{background:transparent;padding:0;min-width:70px;align-items:flex-start;text-align:start;justify-content:flex-start;border:0;gap:0}
+.when b{font-family:inherit;font-weight:800;font-size:1.5rem;line-height:1.1;color:var(--brand);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.when span{font-size:.78rem}
+.lesson .when{min-height:0}
+.nm{font-weight:700;font-size:1.05rem}
+.sum b,.hours b{font-family:inherit;font-weight:800}
+.btn{background:var(--brand);color:#fff;border-radius:14px;font-weight:600;box-shadow:none}
+.btn:hover{background:color-mix(in srgb,var(--brand) 85%,#000)}
+.btn.full{border-radius:16px;padding:14px;font-weight:700;font-size:1.02rem}
+.ghost,.ibtn{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:500}
+.ghost:hover,.ibtn:hover{border-color:var(--brand)}
+.ghost.danger{color:var(--danger)}
+input,select,textarea{background:var(--field);border:1px solid var(--line);border-radius:12px;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--tint2)}
+.qbox input{background:var(--sky);border-color:transparent}
+.seg{background:var(--sky);border:0;border-radius:12px;padding:3px}
+.seg button{background:transparent;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:none}
+.day{background:var(--sky);border:0;box-shadow:none;border-radius:12px}
+.day.sel{box-shadow:0 0 0 2px var(--brand)}
+.chip,.blk{background:var(--brand);color:#fff}
+.blk{box-shadow:none}
+.tbody{background-color:var(--card)}
+.nt summary{background:var(--card);color:var(--brand)}
+.nt div{background:var(--card);border-color:var(--line)}
+.pill{background:var(--tint);color:var(--brand)}
+.qd{background:var(--card)}
+nav{background:color-mix(in srgb,var(--card) 92%,transparent)}
+nav button{font-weight:500}
+nav button[aria-current=true]{color:var(--brand);font-weight:700}
+nav button[aria-current=true] svg{background:var(--tint)}
+@media (min-width:900px){header{padding-inline:max(28px,calc(50% - 472px));padding-top:28px}h1{font-size:2.6rem}.btn.full{width:auto;padding:12px 30px}}
+/* Icon buttons: round edit/delete, search with a drawn icon, a filter button beside it, pill actions */
+.trash{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card);color:var(--mute);padding:0;inset-block-start:12px;inset-inline-end:12px;transition:color .15s,background .15s}
+.trash svg{width:17px;height:17px}
+.trash:hover{color:var(--danger)}
+.trash.edit{inset-inline-end:52px}
+.trash.edit:hover{color:var(--brand)}
+.trash.on{width:auto;border-radius:99px;padding:0 12px;background:var(--danger);color:#fff;font-size:.8rem}
+.det .trash,.tw .trash,.pay .det .acts .trash{background:var(--sky)}
+.info{padding-inline-end:0}.lesson .nm{padding-inline-end:84px;min-height:30px}
+.qrow{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.qrow .qbox{flex:1;margin:0}
+.qi{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);display:flex;color:var(--mute);pointer-events:none}
+.qi svg{width:19px;height:19px}
+.qbox input{padding-inline-start:44px}
+.qadvb{display:inline-flex;align-items:center;gap:6px;margin:0;background:var(--sky);color:var(--brand);border:0;border-radius:12px;padding:0 16px;font-weight:600;font-size:.92rem;text-decoration:none}
+.qadvb svg{width:19px;height:19px}
+.qadvb.on{background:var(--brand);color:#fff}
+.ibtn{border-radius:99px;padding:7px 14px;gap:7px;font-weight:500;font-size:.88rem}
+.ibtn svg{width:18px;height:18px}
+.ibtn[data-act=cal]>svg{color:var(--brand)}
+a.ibtn:not([data-act]) svg{color:#1fa855}
+.ibtn .chk svg{width:14px;height:14px;color:var(--ok)}
+.nt summary svg{width:15px;height:15px}
+.pkc svg{width:17px;height:17px;vertical-align:-3px}
+#acctm label[for=myname]{margin-top:14px}
+/* Mountains in the header band */
+header{position:relative;overflow:hidden}
+.mtn{position:absolute;inset-inline:0;bottom:18px;width:100%;height:84px;pointer-events:none}
+.hd{z-index:1}
+/* Customer initial */
+.av{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:.85rem;font-weight:700;color:#fff;margin-inline-end:8px;vertical-align:middle;flex:none}
+.av0{background:#1546a0}.av1{background:#2f6fd6}.av2{background:#0e3577}.av3{background:#5b8fe0}
+.lesson .nm{display:flex;align-items:center}
+/* Payment status tag */
+.ptag{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:600;padding:3px 11px;border-radius:99px}
+.ptag.ok{background:var(--okbg);color:var(--ok)}
+.ptag.wait{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.ptag.dep{background:var(--card);color:var(--brand)}
+/* Next lesson */
+.nextc{margin-top:14px;background:var(--brand);color:#fff;border-radius:20px;padding:14px 16px}
+.nx-top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;opacity:.9}
+.nx-top b{background:var(--accent);color:#fff;border-radius:99px;padding:3px 11px;font-size:.82rem;font-weight:700}
+.nx-main{display:flex;align-items:center;gap:12px;margin-top:10px}
+.nx-main .av{width:42px;height:42px;font-size:1.1rem;margin:0;background:#fff;color:var(--brand)}
+.nx-txt{flex:1;min-width:0}
+.nx-n{font-weight:700;font-size:1.15rem}
+.nx-s{font-size:.88rem;opacity:.85}
+.nx-wa{width:44px;height:44px;border-radius:50%;background:#fff;color:#1fa855;display:flex;align-items:center;justify-content:center;flex:none}
+.nx-wa svg{width:22px;height:22px}
+/* Empty state */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 12px}
+.eart{width:150px;height:auto}
+/* Small motion: press feedback, toast slides up, the chosen tab icon pops */
+@media (prefers-reduced-motion:no-preference){
+button:not(.qx),.ibtn,a.btn,.nx-wa{transition:transform .12s ease,background .15s,color .15s,border-color .15s}
+button:not(.qx):active,.ibtn:active,a.btn:active,.nx-wa:active{transform:scale(.96)}
+#toast{transform:translateY(12px);transition:opacity .2s,transform .25s ease-out}
+#toast.show{transform:none}
+nav button[aria-current=true] svg{animation:navpop .32s ease-out}
+.nextc{animation:rise .35s ease-out}
+}
+@keyframes navpop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.tagrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.tagrow .ptag,.tagrow .nt{margin:0}
+.tagrow .nt[open]{flex-basis:100%}
+.lesson .nm{display:block}
+.mtn{height:56px;bottom:22px}
 </style>
 </head>
 <body>
 <header>
-<div class="hd"><svg class="logo" viewBox="10 10 46 52" aria-hidden="true"><rect class="cv" x="15" y="14" width="36" height="46" rx="6"/><rect class="pg" x="20" y="19" width="26" height="36" rx="3"/><path class="fl" d="M40 22v10M35 27h10M36.5 23.5l7 7M43.5 23.5l-7 7"/><path class="mt" d="M21 51 L29.5 34 L34.5 42 L38 37.5 L45 51 Z"/><path class="sn" d="M29.5 34 L32 38 L30.5 37.2 L29.5 39 L28.3 37.3 L26.8 39.1 Z"/><g class="rg"><circle cx="15" cy="26" r="2.3"/><circle cx="15" cy="37" r="2.3"/><circle cx="15" cy="48" r="2.3"/></g></svg><div class="ttl"><h1>יומן שיעורי סקי</h1><div id="hdate"></div></div><button class="acctb" id="acct" data-act="acct" aria-label="החשבון שלי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
+<svg class="mtn" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V44l70-26 52 18 74-32 66 28 50-14 88 26V60z" fill="#fff" opacity=".08"/></svg>
+
+<div class="hd"><svg class="logo" viewBox="10 10 46 52" aria-hidden="true"><rect class="cv" x="15" y="14" width="36" height="46" rx="6"/><rect class="pg" x="20" y="19" width="26" height="36" rx="3"/><path class="fl" d="M40 22v10M35 27h10M36.5 23.5l7 7M43.5 23.5l-7 7"/><path class="mt" d="M21 51 L29.5 34 L34.5 42 L38 37.5 L45 51 Z"/><path class="sn" d="M29.5 34 L32 38 L30.5 37.2 L29.5 39 L28.3 37.3 L26.8 39.1 Z"/><g class="rg"><circle cx="15" cy="26" r="2.3"/><circle cx="15" cy="37" r="2.3"/><circle cx="15" cy="48" r="2.3"/></g></svg><div class="ttl"><h1 id="htitle">יומן שיעורי סקי</h1><div id="hdate"></div></div><button class="acctb" id="acct" data-act="acct" aria-label="החשבון שלי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
 </header>
 <main id="main"></main>
 <div id="offl" hidden><div class="askbox"><p class="nm">אין חיבור לאינטרנט</p><p class="sub">היומן עובד רק עם אינטרנט, כדי שתמיד תראה את הנתונים העדכניים. כשהחיבור יחזור הוא ייפתח שוב לבד.</p><div class="acts" style="justify-content:center"><button class="btn" data-act="retry">לנסות שוב</button></div></div></div>
 <div id="toast" role="status"></div>
 <div id="ask" hidden><div class="askbox"><div id="askq"><p id="asktxt" class="nm"></p><p class="sub">כן: ימחק כאן, ואראה לך קישורים לימים של האירועים ב-Google Calendar כדי שתמחק אותם שם. לא: ימחק רק כאן.</p><div class="acts"><button class="btn" data-act="askYes">כן</button><button class="ghost" data-act="askNo">לא</button><button class="ghost" data-act="askCancel">ביטול</button></div></div><div id="askl" hidden><p class="nm">למחיקה ב-Google Calendar</p><p class="sub">לחץ על כל יום, מצא את האירוע של <span id="askname"></span> ומחק אותו.</p><div id="asklist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askc" hidden><p class="nm">לעדכן גם ב-Google Calendar</p><p class="sub">שיעור של <span id="askcname"></span> כבר היה ביומן, והמועד שלו השתנה. היומן לא מתעדכן לבד: מחק שם את האירוע הישן והוסף את החדש.</p><div id="askclist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div></div></div>
-<div id="acctm" hidden><div class="askbox"><p class="nm" style="margin:0">החשבון שלי</p><p class="sub" id="acctmail" dir="ltr" style="text-align:start;margin:4px 0 0"></p><div class="stack"><button class="ghost" data-act="exp">שמירת גיבוי לקובץ</button><label class="ghost" style="color:var(--mute)">ייבוא נתונים מקובץ גיבוי<input type="file" id="impf" accept=".json,application/json" hidden></label><div id="impq"></div><button class="ghost danger" data-act="logout">יציאה מהחשבון</button><button class="btn" data-act="acctClose">סגירה</button></div></div></div>
+<div id="acctm" hidden><div class="askbox"><p class="nm" style="margin:0">החשבון שלי</p><p class="sub" id="acctmail" dir="ltr" style="text-align:start;margin:4px 0 0"></p><label for="myname">השם שלי (מופיע למעלה ביומן)</label><input id="myname" type="text" autocomplete="name" placeholder="למשל: שירה כהן"><div class="stack"><button class="ghost" data-act="exp">שמירת גיבוי לקובץ</button><label class="ghost" style="color:var(--mute)">ייבוא נתונים מקובץ גיבוי<input type="file" id="impf" accept=".json,application/json" hidden></label><div id="impq"></div><button class="ghost danger" data-act="logout">יציאה מהחשבון</button><button class="btn" data-act="acctClose">סגירה</button></div></div></div>
 <nav>
 <button data-act="tab" data-id="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>שיעורים</span></button>
 <button data-act="tab" data-id="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>יומן</span></button>
@@ -262,8 +393,10 @@ const setStatus=t=>{const o=$('#toast');o.textContent=t;o.className='show';clear
 const err=m=>{const e=$('#err');if(e)e.textContent=m};
 const DEP=['ממתין','שולם','הועבר לשירה לב'];
 // Experience: a choice (first time / previous experience) + optional details. b.exp keeps the combined text for every display.
-const EXP1='גולש בפעם הראשונה',EXP2='עם ניסיון קודם',EXP_OLD={'פעם ראשונה':EXP1,'ניסיון קודם':EXP2,'נסיון קודם':EXP2,'עם נסיון קודם':EXP2};
+const EXP1='גולש בפעם הראשונה',EXP1P='גולשים בפעם הראשונה',EXP2='עם ניסיון קודם',EXP_OLD={'פעם ראשונה':EXP1,'ניסיון קודם':EXP2,'נסיון קודם':EXP2,'עם נסיון קודם':EXP2};
 const expJoin=(t,d)=>t?(t===EXP2&&d?t+' ('+d+')':t):'';
+// Shown text: the first-time choice is stored in singular; with 2+ students it reads in plural.
+const expTxt=b=>{const x=b.exp||'',n=b.n||(b.ages||[]).filter(Boolean).length||1;return n>1?x.replace(EXP1,EXP1P):x};
 const expSplit=b=>{if(b.expT!=null)return [EXP_OLD[b.expT]||b.expT,(b.expD||'').replace(/נסיון/g,'ניסיון')];const x=(b.exp||'').trim().replace(/נסיון/g,'ניסיון');if(!x)return ['',''];if(/ראשונ|מתחיל|אין ניסיון|ללא ניסיון|בלי ניסיון/.test(x))return [EXP1,''];if(/^(יש ניסיון|ניסיון קודם|ניסיון|עם ניסיון|עם ניסיון קודם)$/.test(x))return [EXP2,''];return [EXP2,x]};
 const mig=()=>{S.blocks=S.blocks||[];S.bookings.forEach(b=>{if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
 // ---- Cash payments in 4 currencies. Each payment keeps the day's rates (units per 1 euro), so its euro value never changes later.
@@ -288,9 +421,14 @@ async function getRates(d){
 }
 const num=n=>(+n||0).toLocaleString('he-IL',{maximumFractionDigits:2});
 const rateTxt=(c,r)=>c==='EUR'?'':'שער: 1€ = '+num(r2(r[c]))+CUR[c];
-const icoCal='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#fff" stroke="#4285F4" stroke-width="1.6"/><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3H3z" fill="#4285F4"/><text x="12" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#4285F4" font-family="Arial,sans-serif">31</text></svg>';
-const icoWa='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25D366"/><path fill="#fff" d="M7.5 6.5c.6-.6 1.3-.5 1.6.2l.8 1.8c.2.5 0 .9-.3 1.3l-.5.6c.8 1.6 1.8 2.6 3.4 3.4l.6-.5c.4-.3.9-.5 1.4-.3l1.7.8c.7.3.8 1 .2 1.6-.9 1-2 1.3-3.3.8-3-1.1-5.2-3.3-6.3-6.3-.5-1.3-.2-2.4.7-3.4z"/></svg>';
-const icoDel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+// Icons: one line set (rounded 1.8 strokes); WhatsApp keeps its own glyph, coloured by CSS.
+const icoCal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18M12 13.5v5M9.5 16h5"/></svg>';
+const icoWa='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.7 4.3 3.8 1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.2-.2-.5-.3z"/></svg>';
+const icoDel='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7M6 6.5l.9 12.6c.1 1.1 1 1.9 2 1.9h6.2c1 0 1.9-.8 2-1.9L18 6.5M10 10.5v6M14 10.5v6"/></svg>';
+const icoSearch='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/></svg>';
+const icoFilter='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>';
+const icoNote='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h10l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M14.5 3.5V8.5h5M7.5 12.5h8M7.5 16h5"/></svg>';
+const icoContact='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="12" cy="10" r="3"/><path d="M7 18.5c.8-2.2 2.7-3.5 5-3.5s4.2 1.3 5 3.5"/></svg>';
 
 // ---- Supabase (sync + login). The anon key is public by design; Row Level Security keeps each user's data private.
 const SB_URL='https://ozlagfemqjtcdlbowaje.supabase.co',SB_KEY='sb_publishable_GAh3ymZorb4lxMFwK-iMeA_NxHSzdm3';
@@ -434,7 +572,7 @@ async function authGo(){
 document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();authGo()}});
 
 // ---- Account window: backup file, import, sign out
-function openAcct(){$('#acctmail').textContent=user?user.email:'';$('#impq').innerHTML='';impData=null;$('#acctm').hidden=false}
+function openAcct(){$('#acctmail').textContent=user?user.email:'';$('#myname').value=(S.set||{}).name||'';$('#impq').innerHTML='';impData=null;$('#acctm').hidden=false}
 function exportFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-diary-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function readImp(f){
  if(!f)return;const r=new FileReader();
@@ -449,7 +587,7 @@ async function logout(){
 const agesTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [n>1?n+' תלמידים':'',a.length?(a.length>1?'גילאים ':'גיל ')+a.join(', '):''].filter(Boolean).join(', ')};
 const dayUrl=l=>{const[y,m,d]=l.date.split('-').map(Number);return 'https://calendar.google.com/calendar/r/day/'+y+'/'+m+'/'+d};
 const depTxt=b=>b.dep?money(b.dep,b.cur)+' ('+b.depSt+')':'ללא';
-const calDesc=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return ['מספר גולשים: '+n,a.length?'גילאים: '+a.join(', '):'',b.exp?'ניסיון: '+b.exp:'','מחיר: '+money(b.total,b.cur),'מקדמה: '+depTxt(b),'נשאר לתשלום במזומן: '+money(remOf(b),b.cur),b.phone?'טלפון: '+b.phone:'',b.note?'הערות: '+b.note:''].filter(Boolean).join('\n')};
+const calDesc=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return ['מספר גולשים: '+n,a.length?'גילאים: '+a.join(', '):'',b.exp?'ניסיון: '+expTxt(b):'','מחיר: '+money(b.total,b.cur),'מקדמה: '+depTxt(b),'נשאר לתשלום במזומן: '+money(remOf(b),b.cur),b.phone?'טלפון: '+b.phone:'',b.note?'הערות: '+b.note:''].filter(Boolean).join('\n')};
 const calUrl=l=>{const b=bOf(l),z=(d,t)=>{const[y,mo,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return new Date(Date.UTC(y,mo-1,da,h-4,mi)).toISOString().replace(/[-:]|\.\d{3}/g,'')};return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(b.name)+'&dates='+z(l.date,l.start)+'/'+z(l.date,l.end)+'&location='+encodeURIComponent('Gudauri, Georgia')+'&details='+encodeURIComponent(calDesc(b))};
 const waNum=b=>{let p=(b.phone||'').replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='972'+p.slice(1);return p};
 // Reminder message: each user writes their own (saved as S.tpl, synced). Placeholders are filled per lesson.
@@ -457,28 +595,44 @@ const waNum=b=>{let p=(b.phone||'').replace(/\D/g,'').replace(/^00/,'');if(p.sta
 const DEF_TPL='היי {שם}! ⛷️\nתזכורת לגבי הסקי בגודאורי:\n{תאריכים ושעות}\n\nנתראה על השלג! אם משהו משתנה, אפשר לכתוב לי כאן.';
 const TPL_KEYS=[['{שם}','שם המזמין'],['{תאריכים ושעות}','תאריכים ושעות'],['{משתתפים}','משתתפים, גילאים וניסיון'],['{נשאר לתשלום}','נשאר לתשלום במזומן']];
 // {משתתפים}: "משתתף אחד בגיל 10, יש ניסיון" / "2 משתתפים בגילאים 23, 30, פעם ראשונה"
-const peopleTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [(n===1?'משתתף אחד':n+' משתתפים')+(a.length?(a.length>1?' בגילאים ':' בגיל ')+a.join(', '):''),b.exp].filter(Boolean).join(', ')};
+const peopleTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [(n===1?'משתתף אחד':n+' משתתפים')+(a.length?(a.length>1?' בגילאים ':' בגיל ')+a.join(', '):''),expTxt(b)].filter(Boolean).join(', ')};
 const lessonsTxt=l=>{const L=S.lessons.filter(x=>x.bid===l.bid&&x.date>=today()).sort(cmp),A=L.length?L:[l],ln=x=>fmtD(x.date)+', '+x.start+'–'+x.end;return A.length===1?ln(A[0]):A.map(x=>'• '+ln(x)).join('\n')};
 const remMsg=l=>{const b=bOf(l);return (S.tpl||DEF_TPL).split('{שם}').join(first(b.name)).split('{תאריכים ושעות}').join(lessonsTxt(l)).split('{משתתפים}').join(peopleTxt(b)).split('{נשאר לתשלום}').join(money(remOf(b),b.cur)).split('{תאריך}').join(fmtD(l.date)).split('{שעה}').join(l.start).split('{סיום}').join(l.end)};
 const waUrl=l=>waLink(waNum(bOf(l)),remMsg(l));
 const icoOk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const waLink=(p,m)=>'https://wa.me/'+p+(m?'?text='+encodeURIComponent(m):'');
 const act=(l,c)=>{const p=waNum(bOf(l));return `<a class="ibtn" data-act="cal" data-id="${l.id}" href="${l.cal?dayUrl(l):calUrl(l)}" target="_blank" rel="noopener" title="${l.cal?'פתיחה ב-Google Calendar':'הוספה ל-Google Calendar'}" aria-label="${l.cal?'פתיחה ב-Google Calendar':'הוספה ל-Google Calendar'}">${l.cal?'<span class="chk">'+icoOk+'</span>':''}${icoCal}${c?'':' יומן'}</a>${p?`<a class="ibtn" href="${waLink(p,'')}" target="_blank" rel="noopener" title="וואטסאפ" aria-label="וואטסאפ">${icoWa}${c?'':' וואטסאפ'}</a>`:''}`};
-const icoEdit='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const icoEdit='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.8a2.3 2.3 0 0 1 3.3 3.3L8 18.9l-4.5 1.2 1.2-4.5z"/><path d="m14.5 5.8 3.3 3.3"/></svg>';
 const edt=id=>`<button class="trash edit" data-act="edit" data-id="${id}" aria-label="עריכה">${icoEdit}</button>`;
 const del=(id,a)=>`<button class="trash${confirmId===id?' on':''}" data-act="${a}" data-id="${id}" aria-label="מחיקה">${confirmId===id?'למחוק?':icoDel}</button>`;
 
 // Notes stay closed (one small line) and open on tap, so they don't take room on the main page.
-const noteB=b=>b.note?`<details class="nt"><summary>הערות</summary><div>${esc(b.note)}</div></details>`:'';
-const card=l=>{const b=bOf(l),x=[agesTxt(b),b.exp].filter(Boolean).join(', ');return `<div class="card lesson"><div class="when"><b>${l.start}</b><span>עד ${l.end}</span><span>${dh(l.dur)}</span></div><div class="info"><div class="nm">${esc(b.name)}</div>${x?`<div class="sub">${esc(x)}</div>`:''}${noteB(b)}<div class="acts">${act(l)}</div></div>${edt(l.bid)}${del(l.id,'del')}</div>`};
-const row=l=>{const b=bOf(l);return `<tr><td>${fmtS(l.date)}</td><td>${l.start}–${l.end}</td><td>${dh(l.dur)}</td><td>${esc(b.name)}</td><td>${esc((b.ages||[]).filter(Boolean).join(', '))}</td><td>${esc(b.exp||'')}</td><td class="tact">${act(l,1)}${edt(l.bid)}${del(l.id,'del')}</td><td>${noteB(b)}</td></tr>`};
+const noteB=b=>b.note?`<details class="nt"><summary>${icoNote}הערות</summary><div>${esc(b.note)}</div></details>`:'';
+// Booking facts as short "label: value" lines (students, ages, experience) instead of one comma sentence.
+const facts=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1,r=[];if(n>1)r.push(['גולשים',n]);if(a.length)r.push([a.length>1?'גילאים':'גיל',a.length>1?a.slice(0,-1).join(', ')+' ו־'+a[a.length-1]:a[0]]);if(b.exp)r.push(['ניסיון',expTxt(b)]);
+ return r.length?`<div class="facts">${r.map(([k,v])=>`<div><span>${k}:</span> ${esc(v)}</div>`).join('')}</div>`:''};
+// Round initial for each customer (4 shades of blue, chosen from the name so it stays the same).
+const avatar=n=>{const s=String(n||'').trim(),c=s?[...s][0]:'?';let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%4;return `<span class="av av${h}" aria-hidden="true">${esc(c)}</span>`};
+// Payment status on the card: paid in full / deposit waiting / deposit paid.
+const payTag=b=>{if(!(+b.total))return '';if(remOf(b)===0)return '<span class="ptag ok">שולם במלואו</span>';if(+b.dep&&b.depSt==='ממתין')return '<span class="ptag wait">ממתין למקדמה</span>';if(+b.dep)return '<span class="ptag dep">מקדמה שולמה</span>';return ''};
+// "Next lesson" card at the top of the lessons tab, with how long until it starts.
+function nextHtml(){
+ const now=new Date(),t=today(),nm=now.getHours()*60+now.getMinutes(),l=S.lessons.filter(x=>x.date>t||(x.date===t&&mins(x.end)>nm)).sort(cmp)[0];if(!l)return '';
+ const b=bOf(l),p=waNum(b);let w;
+ if(l.date===t){const d=mins(l.start)-nm;w=d<=0?'עכשיו בשיעור':d<60?'בעוד '+d+' דקות':d<90?'בעוד כשעה':'בעוד כ־'+Math.round(d/60)+' שעות'}
+ else{const dd=Math.round((new Date(l.date+'T00:00')-new Date(t+'T00:00'))/864e5);w=dd===1?'מחר':dd<7?'בעוד '+dd+' ימים':fmtS(l.date)}
+ return `<div class="nextc"><div class="nx-top"><span>השיעור הבא</span><b>${w}</b></div><div class="nx-main">${avatar(b.name)}<div class="nx-txt"><div class="nx-n">${esc(b.name)}</div><div class="nx-s">${l.date===t?'היום':fmtD(l.date)} · ${l.start}–${l.end}</div></div>${p?`<a class="nx-wa" href="${waLink(p,'')}" target="_blank" rel="noopener" aria-label="וואטסאפ">${icoWa}</a>`:''}</div></div>`;
+}
+const emptyArt='<svg class="eart" viewBox="0 0 160 90" aria-hidden="true"><path d="M8 82 52 30l22 24 22-34 56 62z" fill="var(--tint2)"/><path d="M52 30l-9 11 6-1 3 4 4-6 6 3zM96 20l-10 15 7-2 3 5 4-7 7 4z" fill="var(--card)"/><path d="M118 82V44" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"/><path d="M118 45l18 6-18 6z" fill="var(--accent)"/><path d="M2 84h156" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></svg>';
+const card=l=>{const b=bOf(l);return `<div class="card lesson"><div class="when"><b>${l.start}</b><span>עד ${l.end}</span><span>${dh(l.dur)}</span></div><div class="info"><div class="nm">${esc(b.name)}</div>${facts(b)}${(payTag(b)||b.note)?`<div class="tagrow">${payTag(b)}${noteB(b)}</div>`:''}<div class="acts">${act(l)}</div></div>${edt(l.bid)}${del(l.id,'del')}</div>`};
+const row=l=>{const b=bOf(l);return `<tr><td>${fmtS(l.date)}</td><td>${l.start}–${l.end}</td><td>${dh(l.dur)}</td><td>${esc(b.name)}</td><td>${esc((b.ages||[]).filter(Boolean).join(', '))}</td><td>${esc(expTxt(b))}</td><td class="tact">${act(l,1)}${edt(l.bid)}${del(l.id,'del')}</td><td>${noteB(b)}</td></tr>`};
 const table=a=>`<div class="tw"><table><thead><tr><th>תאריך</th><th>שעות</th><th>משך</th><th>מזמין</th><th>גיל</th><th>ניסיון</th><th></th><th>הערות</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`;
 
 const sessRow=i=>`<div class="card sess"><b class="sl">שיעור ${i}</b>${i>1?'<button class="ghost danger" style="float:inline-end" data-act="rmSess">הסרה</button>':''}<div class="row"><div><label>תאריך</label><input type="date" class="s-date" value="${today()}"></div><div><label>משך (שעות)</label><select class="s-dur">${[1,2,3,4,5,6].map(h=>`<option value="${h}"${h===2?' selected':''}>${h}</option>`).join('')}</select></div></div><div class="row"><div><label>שעת התחלה</label><input type="time" class="s-st" value="09:00"></div><div><label>שעת סיום</label><input type="time" class="s-en" value="11:00"></div></div></div>`;
 const ageHtml=(n,v=[])=>Array.from({length:n},(_,i)=>`<div><label>גיל תלמיד${n>1?' '+(i+1):''}</label><input type="number" inputmode="numeric" min="1" class="f-age" value="${v[i]||''}"></div>`).join('');
 function bookingForm(){return `<div class="card">${1?`<div class="autofill"><label for="f-auto" style="margin-top:0">מילוי אוטומטי</label><textarea id="f-auto" rows="4" placeholder="הדבק כאן את ההודעה ששלחת ללקוח, למשל: אז קבענו ל22.1 בין 14-16 וב23.1 בין 12-13"></textarea><div class="acts"><button class="btn" id="autobtn" data-act="autoFill">מלא מההודעה</button><span class="sub" id="autonote"></span></div></div>`:''}<label for="f-name">שם המזמין</label><input id="f-name" autocomplete="off">
 <label for="f-phone">מספר טלפון</label><input id="f-phone" type="tel" inputmode="tel">
-<div class="acts" style="margin-top:0"><button type="button" class="ghost pkc" data-act="pickC">📇 מאנשי הקשר</button><span class="sub" id="pcnote"></span></div>
+<div class="acts" style="margin-top:0"><button type="button" class="ghost pkc" data-act="pickC">${icoContact} מאנשי הקשר</button><span class="sub" id="pcnote"></span></div>
 <div class="row"><div><label for="f-n">מספר תלמידים</label><select id="f-n">${[1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="f-expt">ניסיון</label><select id="f-expt"><option value="">בחירה</option><option>${EXP1}</option><option>${EXP2}</option></select></div></div>
 <div id="expdw" hidden><label for="f-expd">פירוט הניסיון (לא חובה)</label><input id="f-expd" placeholder="למשל: 3 ימים בשנה שעברה, גולש במסלולים כחולים"></div>
 <div class="ages" id="ages">${ageHtml(1)}</div>
@@ -491,7 +645,7 @@ function bookingForm(){return `<div class="card">${1?`<div class="autofill"><lab
 <label for="f-note">הערות</label><textarea id="f-note" rows="3"></textarea>
 <div id="err"></div><div class="acts"><button class="btn" data-act="saveB">שמירת הזמנה</button><button class="ghost" data-act="cancel">ביטול</button></div></div>`}
 
-const detail=l=>{const b=bOf(l),x=[agesTxt(b),b.exp].filter(Boolean).join(', ');return `<div class="det"><div>${l.start}–${l.end}, ${dh(l.dur)}</div>${x?`<div class="sub">${esc(x)}</div>`:''}${noteB(b)}${b.phone?`<div class="sub" dir="ltr">${esc(b.phone)}</div>`:''}<div class="acts">${act(l)}${edt(l.bid)}${del(l.id,'del')}</div></div>`};
+const detail=l=>{const b=bOf(l);return `<div class="det"><div>${l.start}–${l.end}, ${dh(l.dur)}</div>${facts(b)}${noteB(b)}${b.phone?`<div class="sub" dir="ltr">${esc(b.phone)}</div>`:''}<div class="acts">${act(l)}${edt(l.bid)}${del(l.id,'del')}</div></div>`};
 const ent=l=>`<details class="ent"><summary><b>${esc(bOf(l).name)}</b><span>${l.start}–${l.end}</span></summary>${detail(l)}</details>`;
 // Calendar blocks: a break, a day off or another event. x = {id, kind, title, date, all, start, end}
 const BK_KINDS=['הפסקה','יום חופש','אירוע'];
@@ -588,14 +742,14 @@ function vLessons(){
  let h=(adding||editId)?bookingForm():`<button class="btn full" data-act="addB" style="margin-top:12px">הוספת הזמנה</button>`;
  const sq=!adding&&!editId&&S.bookings.length;if(!sq){q='';qa={};qAdv=false}
  const on=qOn();
- if(sq)h+=`<div class="qbox"><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 חיפוש לקוח לפי שם" value="${esc(q)}"><button class="qx" data-act="qClear" aria-label="ניקוי החיפוש"${on?'':' hidden'}>✕</button></div><button class="linkb qadvb" data-act="qAdv">${qAdv?'סגירת חיפוש מתקדם':'חיפוש מתקדם'}</button>${qAdvHtml()}<div id="qout">${on?qHtml():''}</div>`;
+ if(sq)h+=`<div class="qrow"><div class="qbox"><span class="qi">${icoSearch}</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="חיפוש לקוח לפי שם" value="${esc(q)}"><button class="qx" data-act="qClear" aria-label="ניקוי החיפוש"${on?'':' hidden'}>✕</button></div><button class="qadvb${qAdv?' on':''}" data-act="qAdv" aria-label="סינון מתקדם" aria-pressed="${qAdv}">${icoFilter}<span>סינון</span></button></div>${qAdvHtml()}<div id="qout">${on?qHtml():''}</div>`;
  return h+`<div id="qlist"${on?' hidden':''}>${lessonsList(up,past)}</div>`;
 }
 // Typing in the search fields updates only the results, so the keyboard stays open.
 function qLive(){if(!$('#q'))return;q=$('#q').value.trim();$$('.qf').forEach(i=>qa[i.dataset.k]=i.value.trim());const on=qOn();$('#qout').innerHTML=on?qHtml():'';$('#qlist').hidden=on;$('.qx').hidden=!on}
 function lessonsList(up,past){
  const t=today();let h='';
- if(!up.length&&!adding)h+=`<div class="empty">אין שיעורים קרובים.<br>הוסף את ההזמנה הראשונה ליומן.</div>`;
+ if(!up.length&&!adding)h+=`<div class="empty">${emptyArt}<div>אין שיעורים קרובים.<br>הוסף את ההזמנה הראשונה ליומן.</div></div>`;
  if(up.length||past.length)h+=`<div class="seg"><button data-act="view" data-id="cards" aria-pressed="${view==='cards'}">רשימה</button><button data-act="view" data-id="table" aria-pressed="${view==='table'}">טבלה</button></div>`;
  if(view==='table'){if(up.length)h+=table(up);if(past.length)h+=`<details><summary>שיעורים שהיו (${past.length})</summary>${table(past)}</details>`;return h}
  let cur='';
@@ -623,7 +777,7 @@ function vRemind(){
 ${ex?`<div class="sub" style="margin-top:10px">כך ההודעה תיראה ל${esc(bOf(ex).name)}:</div><div class="card sess" id="tplex" style="white-space:pre-line;font-size:.92rem">${esc(remMsg(ex))}</div>`:''}
 <div class="acts"><button class="ghost" data-act="tplReset">חזרה לנוסח המקורי</button></div></div></details>`;
  h+='<h2>כל השיעורים</h2>';
- h+=all.length?all.map(l=>remCard(bOf(l),l,false)).join(''):'<div class="empty">אין שיעורים קרובים.</div>';
+ h+=all.length?all.map(l=>remCard(bOf(l),l,false)).join(''):'<div class="empty">'+emptyArt+'<div>אין שיעורים קרובים.</div></div>';
  return h;
 }
 let tplOpen=false;
@@ -714,7 +868,7 @@ function render(){
  const out=!user||recovery;
  document.body.classList.toggle('noauth',out);$('#acct').hidden=out;
  if(!authReady){$('#main').innerHTML='';return}
- if(out){updNet();$('#main').innerHTML=vAuth();return}
+ if(out){updNet();$('#htitle').textContent='יומן שיעורי סקי';$('#hdate').textContent='';$('#main').innerHTML=vAuth();return}
  updNet();
  if(!loaded){$('#main').innerHTML='<div class="empty">'+(netErr?'אין חיבור לאינטרנט.':'טוען את היומן…')+'</div>';return}
  $('#main').innerHTML=tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay();
@@ -723,7 +877,10 @@ function render(){
  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
  const n=remList().filter(x=>!x.b.rem&&x.l.date<=addD(today(),remDays())).length;
  $('nav [data-id=remind]').classList.toggle('has',!!n);$('nav [data-id=remind]').dataset.n=n||'';
- $('#hdate').textContent=fmtD(today());
+ // Header: big weekday + date (e.g. "שישי / 11.12"), and how many lessons are today.
+ {const t=today(),d=new Date(t+'T00:00'),n=S.lessons.filter(l=>l.date===t).length;
+  $('#htitle').innerHTML=esc(d.toLocaleDateString('he-IL',{weekday:'long'}).replace(/^יום /,''))+'<br>'+d.getDate()+'.'+(d.getMonth()+1);
+  const nm=((S.set||{}).name||'').trim();$('#hdate').textContent='יומן שיעורי סקי'+(nm?' · '+nm:'')}
 }
 function addSess(){
  const box=$('#sess'),rows=box.querySelectorAll('.sess'),last=rows[rows.length-1];
@@ -940,7 +1097,7 @@ document.addEventListener('click',e=>{
  else if(a==='calNav'){calSel=null;const[y,m]=calD.split('-').map(Number);if(calV==='month'){const x=new Date(y,m-1+(+id),1),k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'),fl=S.lessons.filter(l=>l.date.startsWith(k)).sort(cmp)[0];calD=fl?fl.date:k+'-01'}else calD=addD(calD,(+id)*(calV==='week'?7:1))}
  else if(a==='calToday'){calD=today();calSel=null}
  else if(a==='qClear'){q='';qa={};render();return}
- else if(a==='qAdv'){qAdv=!qAdv;const p=$('.qadv');if(p)p.hidden=!qAdv;b.textContent=qAdv?'סגירת חיפוש מתקדם':'חיפוש מתקדם';return}
+ else if(a==='qAdv'){qAdv=!qAdv;const p=$('.qadv');if(p)p.hidden=!qAdv;b.classList.toggle('on',qAdv);b.setAttribute('aria-pressed',qAdv);return}
  else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
  else if(a==='qPay'){tab='pay';payOpen.add(id);render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
  else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
@@ -966,6 +1123,7 @@ document.addEventListener('change',e=>{
  if(t.closest('.padd')){payPrev(t.closest('.det'));return}
  if(t.id==='f-tf'){const fs=[...t.files];t.value='';upTf(fs);return}
  if(t.id==='tpl'){tplLive();save();return}
+ if(t.id==='myname'){S.set=Object.assign({},S.set,{name:t.value.trim()});save();render();return}
  if(t.id==='remd'){S.set=Object.assign({},S.set,{remDays:+t.value});save();render();return}
  if(t.id==='bk-all'){bkAllUi(t.checked);return}
  if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';bkAllUi(c.checked)}return}
