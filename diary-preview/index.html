@@ -365,6 +365,24 @@ nav button[aria-current=true] svg{animation:navpop .32s ease-out}
 .tagrow .nt[open]{flex-basis:100%}
 .lesson .nm{display:block}
 .mtn{height:56px;bottom:22px}
+/* Reminders page */
+.pushc{margin-top:14px;background:var(--card);border-radius:20px;padding:14px 16px}
+.pushc .ph{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--brand)}
+.pushc .ph svg{width:22px;height:22px}
+.pushc .st{margin-inline-start:auto;font-size:.78rem;font-weight:600;padding:3px 11px;border-radius:99px;background:var(--bg);color:var(--mute)}
+.pushc .st.on{background:var(--okbg);color:var(--ok)}
+.pushc p{margin:8px 0 0;font-size:.9rem;color:var(--ink);line-height:1.5}
+.pushc .acts{margin-top:10px}
+.remset{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:12px 0 4px;color:var(--ink)}
+.remset select{width:auto;margin:0;padding:6px 10px;border-radius:10px}
+.rcard{display:flex;gap:14px;align-items:flex-start}
+.rcard .info{flex:1;min-width:0}
+.rcard .nm{font-weight:700;font-size:1.05rem}
+.rcard .acts{margin-top:8px;align-items:center}
+.rcard.due{border-inline-start:4px solid var(--accent)}
+.btn.wa{background:#1fa855;color:#fff;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:99px;text-decoration:none;font-weight:600}
+.btn.wa svg{width:18px;height:18px}
+.ibtn.ico{width:38px;height:38px;padding:0;justify-content:center;border-radius:50%}
 </style>
 </head>
 <body>
@@ -527,7 +545,7 @@ async function start(u){
  user=u;S={bookings:[],lessons:[]};dirty=false;
  try{const c=localStorage.getItem(LK());if(c)S=JSON.parse(c)}catch(e){}
  if(!S.bookings)S={bookings:[],lessons:[]};
- mig();prev=snap(S);tab='lessons';adding=false;editId=null;calD=null;calSel=null;confirmId=null;
+ mig();prev=snap(S);tab=(t=>['cal','remind','pay'].includes(t)?t:'lessons')(new URLSearchParams(location.search).get('tab'));adding=false;editId=null;calD=null;calSel=null;confirmId=null;
  await load();
 }
 // Online only: the diary is shown only after the cloud copy is read. Without internet a full-screen notice covers the app.
@@ -774,12 +792,40 @@ const nextOf=id=>S.lessons.filter(l=>l.bid===id&&l.date>=today()).sort(cmp)[0];
 const remList=()=>S.bookings.map(b=>({b,l:nextOf(b.id)})).filter(x=>x.l&&x.l.date<=addD(today(),Math.max(7,remDays()))).sort((a,c)=>cmp(a.l,c.l));
 const remCard=(b,l,top)=>{const p=waNum(b),when=`${l.date===today()?'היום':fmtD(l.date)}, ${l.start}–${l.end}`;
  const btn=!p?`<button class="ghost" style="font-size:.78rem;padding:4px 10px" data-act="edit" data-id="${b.id}">הוסף מספר טלפון כדי לשלוח תזכורת</button>`
-  :(b.rem?`<button class="pill" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שלח תזכורת</a>`)+`<a class="ibtn" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa} צ׳אט</a>`;
- return `<div class="card"><div class="nm">${esc(b.name)}</div><div class="sub">${when}</div><div class="acts">${btn}</div></div>`};
+  :(b.rem?`<button class="ptag ok" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn wa':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שליחת תזכורת</a>`)+`<a class="ibtn ico" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa}</a>`;
+ return `<div class="card rcard${top?' due':''}"><div class="when"><b>${l.start}</b><span>${l.date===today()?'היום':fmtS(l.date)}</span><span>עד ${l.end}</span></div><div class="info"><div class="nm">${esc(b.name)}</div><div class="acts">${btn}</div></div></div>`};
+// ---- Phone notifications (Web Push). The phone's push address is kept in S.set.push (synced with the diary);
+// a GitHub Action in gudauri-ski/diary-backups sends the reminder when it's time (remDays before the lesson).
+const VAPID_PUB='BFv2u0-TvNqMofILDbPL8auSgDKnNLvCFFjIl7D_KaOdTx9lpgZ9Nc0H7Nu-YUheFmMh-Tv5xstLoAm-ZV641tg';
+const icoBell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+let pushHere=false;
+const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const devName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'אייפון':/iPad/.test(u)?'אייפד':/Android/.test(u)?'אנדרואיד':/Mac/.test(u)?'מק':/Windows/.test(u)?'מחשב':'מכשיר'};
+const pushSt=()=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ios&&!navigator.standalone?'ios':'unsupported';return Notification.permission==='denied'?'denied':'ok'};
+async function pushCheck(){try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription(),v=!!s&&((S.set||{}).push||[]).some(x=>x.e===s.endpoint);if(v!==pushHere){pushHere=v;if(tab==='remind')render()}}catch(e){}}
+async function pushOn(){
+ try{if(await Notification.requestPermission()!=='granted'){setStatus('ההתראות לא אושרו');render();return}
+  const r=await navigator.serviceWorker.register('push-sw.js');await navigator.serviceWorker.ready;
+  const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  const j=s.toJSON(),L=((S.set||{}).push||[]).filter(x=>x.e!==j.endpoint);L.push({e:j.endpoint,k:j.keys,d:devName(),t:Date.now()});
+  S.set=Object.assign({},S.set,{push:L});save();pushHere=true;setStatus('ההתראות הופעלו במכשיר הזה');render()}
+ catch(e){console.error(e);setStatus('לא הצלחתי להפעיל התראות')}}
+async function pushOff(){try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s){S.set=Object.assign({},S.set,{push:((S.set||{}).push||[]).filter(x=>x.e!==s.endpoint)});save();await s.unsubscribe()}}catch(e){}pushHere=false;render()}
+function pushCard(rd){
+ const st=pushSt(),n=((S.set||{}).push||[]).length;let p,btn='';
+ if(st==='ios')p='כדי לקבל התראות באייפון: בספארי לוחצים על כפתור השיתוף ואז "הוספה למסך הבית". אחרי זה פותחים את היומן מהאייקון החדש ומפעילים כאן.';
+ else if(st==='unsupported')p='הדפדפן הזה לא תומך בהתראות.';
+ else if(st==='denied')p='ההתראות חסומות במכשיר הזה. אפשר לאשר אותן בהגדרות של הדפדפן או של הטלפון.';
+ else if(pushHere){p=`כשמגיע הזמן לשלוח ללקוח תזכורת (${daysTxt(rd)} לפני השיעור) תגיע אלייך התראה.`;btn=`<button class="ghost" data-act="pushTest">התראת בדיקה</button><button class="ghost" data-act="pushOff">כיבוי במכשיר הזה</button>`}
+ else{p=`קבלי התראה כשמגיע הזמן לשלוח ללקוח תזכורת, ${daysTxt(rd)} לפני השיעור.`;btn=`<button class="btn" data-act="pushOn">הפעלת התראות במכשיר הזה</button>`}
+ return `<div class="pushc"><div class="ph">${icoBell}<span>התראות</span><span class="st${pushHere?' on':''}">${pushHere?'פעיל כאן':n?'פעיל ב־'+(n===1?'מכשיר אחד':n+' מכשירים'):'כבוי'}</span></div><p>${p}</p>${btn?`<div class="acts">${btn}</div>`:''}</div>`;
+}
 function vRemind(){
  const t=today(),all=S.lessons.filter(l=>l.date>=t).sort(cmp),rd=remDays(),lim=addD(t,rd),due=remList().filter(x=>!x.b.rem&&x.l.date<=lim);
- let h=`<h2>תזכורות לשלוח, ${daysTxt(rd)} לפני השיעור</h2>`;
- h+=`<div class="remset"><label for="remd" style="margin:0">להזכיר לי</label><select id="remd">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===rd?' selected':''}>${daysTxt(n)}</option>`).join('')}</select><span>לפני השיעור</span></div>`;
+ pushCheck();
+ let h=pushCard(rd);
+ h+=`<div class="remset"><label for="remd" style="margin:0">להזכיר לשלוח</label><select id="remd">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===rd?' selected':''}>${daysTxt(n)}</option>`).join('')}</select><span>לפני השיעור</span></div>`;
+ h+='<h2>לשלוח עכשיו</h2>';
  h+=due.length?due.map(({b,l})=>remCard(b,l,true)).join(''):'<div class="nolsn">אין תזכורות לשלוח כרגע.</div>';
  const ex=all.find(l=>waNum(bOf(l)))||all[0];
  h+=`<details class="ent" id="tpld" style="margin-top:14px"${tplOpen?' open':''}><summary><b>נוסח הודעת התזכורת</b><span>עריכה</span></summary><div class="det">
@@ -788,7 +834,7 @@ function vRemind(){
 <div class="acts">${TPL_KEYS.map(([k,t])=>`<button class="ghost" data-act="tplIns" data-id="${k}">${t}</button>`).join('')}</div>
 ${ex?`<div class="sub" style="margin-top:10px">כך ההודעה תיראה ל${esc(bOf(ex).name)}:</div><div class="card sess" id="tplex" style="white-space:pre-line;font-size:.92rem">${esc(remMsg(ex))}</div>`:''}
 <div class="acts"><button class="ghost" data-act="tplReset">חזרה לנוסח המקורי</button></div></div></details>`;
- h+='<h2>כל השיעורים</h2>';
+ h+='<h2>כל השיעורים הקרובים</h2>';
  h+=all.length?all.map(l=>remCard(bOf(l),l,false)).join(''):'<div class="empty">'+emptyArt+'<div>אין שיעורים קרובים.</div></div>';
  return h;
 }
@@ -1092,6 +1138,9 @@ document.addEventListener('click',e=>{
  if(a==='viewTf'){viewTf(id,b.dataset.i);return}
  if(a==='rmTf'){formTfs.splice(+b.dataset.i||0,1);tfUi();return}
  if(a==='pickC'){pickContact();return}
+ if(a==='pushOn'){pushOn();return}
+ if(a==='pushOff'){pushOff();return}
+ if(a==='pushTest'){navigator.serviceWorker.ready.then(r=>r.showNotification('בדיקה: ההתראות עובדות',{body:'כך תיראה התראה לפני שיעור.',icon:'icon-192.png',dir:'rtl',lang:'he'}));return}
  if(a==='unrem'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=false;save()}render();return}
  if(a==='impYes'){if(impData){S={bookings:impData.bookings,lessons:impData.lessons,blocks:impData.blocks||[],tpl:impData.tpl||S.tpl||'',tplU:S.tplU,set:S.set,setU:S.setU,del:S.del||{}};mig();tab='lessons';adding=false;editId=null;calD=null;save();impData=null;$('#impq').innerHTML='<div class="okmsg">✓ הנתונים יובאו</div>';render()}return}
  if(a==='tab'){tab=id;adding=false;editId=null;confirmId=null;calMenu=null;blkForm=false}
@@ -1175,7 +1224,8 @@ if(sb)sb.auth.onAuthStateChange((ev,session)=>{
  },0);
 });
 // No offline mode any more: remove the old offline helper (service worker) and its saved copies.
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+// The notifications helper (push-sw.js) stays; it caches nothing.
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{const w=r.active||r.waiting||r.installing;if(!w||!/push-sw\.js$/.test(w.scriptURL))r.unregister()})).catch(()=>{});
 if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
 </script>
 </body>
