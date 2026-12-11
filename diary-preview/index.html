@@ -360,11 +360,16 @@ nav button[aria-current=true] svg{animation:navpop .32s ease-out}
 }
 @keyframes navpop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.tagrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.tagrow .ptag,.tagrow .nt{margin:0}
+.tagrow .nt[open]{flex-basis:100%}
+.lesson .nm{display:block}
+.mtn{height:56px;bottom:22px}
 </style>
 </head>
 <body>
 <header>
-<svg class="mtn" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V58l46-28 30 18 56-42 44 32 30-14 62 40 36-20 42 22 54-30V90z" fill="#fff" opacity=".09"/><path d="M132 6l-15 11 9-1 6 6 6-8 9 4zM286 24l-11 9 7-1 4 4 5-6 7 3z" fill="#fff" opacity=".22"/><path d="M0 90V74l58-22 48 16 66-30 54 28 50-14 58 20 66-18V90z" fill="#fff" opacity=".13"/></svg>
+<svg class="mtn" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V44l70-26 52 18 74-32 66 28 50-14 88 26V60z" fill="#fff" opacity=".08"/></svg>
 
 <div class="hd"><svg class="logo" viewBox="10 10 46 52" aria-hidden="true"><rect class="cv" x="15" y="14" width="36" height="46" rx="6"/><rect class="pg" x="20" y="19" width="26" height="36" rx="3"/><path class="fl" d="M40 22v10M35 27h10M36.5 23.5l7 7M43.5 23.5l-7 7"/><path class="mt" d="M21 51 L29.5 34 L34.5 42 L38 37.5 L45 51 Z"/><path class="sn" d="M29.5 34 L32 38 L30.5 37.2 L29.5 39 L28.3 37.3 L26.8 39.1 Z"/><g class="rg"><circle cx="15" cy="26" r="2.3"/><circle cx="15" cy="37" r="2.3"/><circle cx="15" cy="48" r="2.3"/></g></svg><div class="ttl"><h1 id="htitle">יומן שיעורי סקי</h1><div id="hdate"></div></div><button class="acctb" id="acct" data-act="acct" aria-label="החשבון שלי" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button></div>
 </header>
@@ -631,7 +636,7 @@ function nextHtml(){
  return `<div class="nextc"><div class="nx-top"><span>השיעור הבא</span><b>${w}</b></div><div class="nx-main">${avatar(b.name)}<div class="nx-txt"><div class="nx-n">${esc(b.name)}</div><div class="nx-s">${l.date===t?'היום':fmtD(l.date)} · ${l.start}–${l.end}</div></div>${p?`<a class="nx-wa" href="${waLink(p,'')}" target="_blank" rel="noopener" aria-label="וואטסאפ">${icoWa}</a>`:''}</div></div>`;
 }
 const emptyArt='<svg class="eart" viewBox="0 0 160 90" aria-hidden="true"><path d="M8 82 52 30l22 24 22-34 56 62z" fill="var(--tint2)"/><path d="M52 30l-9 11 6-1 3 4 4-6 6 3zM96 20l-10 15 7-2 3 5 4-7 7 4z" fill="var(--card)"/><path d="M118 82V44" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round"/><path d="M118 45l18 6-18 6z" fill="var(--accent)"/><path d="M2 84h156" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></svg>';
-const card=l=>{const b=bOf(l);return `<div class="card lesson"><div class="when"><b>${l.start}</b><span>עד ${l.end}</span><span>${dh(l.dur)}</span></div><div class="info"><div class="nm">${avatar(b.name)}${esc(b.name)}</div>${facts(b)}${payTag(b)}${noteB(b)}<div class="acts">${act(l)}</div></div>${edt(l.bid)}${del(l.id,'del')}</div>`};
+const card=l=>{const b=bOf(l);return `<div class="card lesson"><div class="when"><b>${l.start}</b><span>עד ${l.end}</span><span>${dh(l.dur)}</span></div><div class="info"><div class="nm">${esc(b.name)}</div>${facts(b)}${(payTag(b)||b.note)?`<div class="tagrow">${payTag(b)}${noteB(b)}</div>`:''}<div class="acts">${act(l)}</div></div>${edt(l.bid)}${del(l.id,'del')}</div>`};
 const row=l=>{const b=bOf(l);return `<tr><td>${fmtS(l.date)}</td><td>${l.start}–${l.end}</td><td>${dh(l.dur)}</td><td>${esc(b.name)}</td><td>${esc((b.ages||[]).filter(Boolean).join(', '))}</td><td>${esc(expTxt(b))}</td><td class="tact">${act(l,1)}${edt(l.bid)}${del(l.id,'del')}</td><td>${noteB(b)}</td></tr>`};
 const table=a=>`<div class="tw"><table><thead><tr><th>תאריך</th><th>שעות</th><th>משך</th><th>מזמין</th><th>גיל</th><th>ניסיון</th><th></th><th>הערות</th></tr></thead><tbody>${a.map(row).join('')}</tbody></table></div>`;
 
@@ -746,7 +751,7 @@ ${noteB(b)}<div class="acts"><button class="ghost" data-act="edit" data-id="${b.
 }
 function vLessons(){
  const t=today(),up=S.lessons.filter(l=>l.date>=t).sort(cmp),past=S.lessons.filter(l=>l.date<t).sort((a,b)=>cmp(b,a));
- let h=(adding||editId)?bookingForm():nextHtml()+`<button class="btn full" data-act="addB" style="margin-top:12px">הוספת הזמנה</button>`;
+ let h=(adding||editId)?bookingForm():`<button class="btn full" data-act="addB" style="margin-top:12px">הוספת הזמנה</button>`;
  const sq=!adding&&!editId&&S.bookings.length;if(!sq){q='';qa={};qAdv=false}
  const on=qOn();
  if(sq)h+=`<div class="qrow"><div class="qbox"><span class="qi">${icoSearch}</span><input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="חיפוש לקוח לפי שם" value="${esc(q)}"><button class="qx" data-act="qClear" aria-label="ניקוי החיפוש"${on?'':' hidden'}>✕</button></div><button class="qadvb${qAdv?' on':''}" data-act="qAdv" aria-label="סינון מתקדם" aria-pressed="${qAdv}">${icoFilter}<span>סינון</span></button></div>${qAdvHtml()}<div id="qout">${on?qHtml():''}</div>`;
