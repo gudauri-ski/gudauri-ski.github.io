@@ -387,6 +387,7 @@ nav button[aria-current=true] svg{animation:navpop .32s ease-out}
 .shgrab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px;position:relative}
 .shgrab::before{content:'';position:absolute;inset:-14px -40px}
 .shbox{touch-action:pan-y;overscroll-behavior:contain}
+.shgrab,.shhd{touch-action:none}
 .shhd{display:flex;align-items:flex-start;gap:8px}
 .shhd .nm{flex:1;font-size:1.3rem;padding:0}
 .shhd .sub{margin-top:2px}
@@ -944,7 +945,7 @@ document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.
 
 // ---- Lesson details window. Opens when a lesson card (or a lesson in the calendar) is tapped.
 // Shows every detail of the booking, read only. The pencil at the top opens the edit form.
-let sheetL=null,shNew=false;
+let sheetL=null,shNew=false,lastSh='';
 const icoX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function openSheet(id){sheetL=id;shNew=true;confirmId=null;try{history.pushState({sh:1},'')}catch(e){}render()}
 function closeSheet(){if(history.state&&history.state.sh){history.back();return}sheetL=null;confirmId=null;render()}
@@ -974,7 +975,7 @@ document.addEventListener('touchmove',e=>{if(shDy===null||!shBox)return;const dy
 document.addEventListener('touchend',()=>{if(shDy===null||!shBox)return;const b=shBox,dy=shDy,fast=dy>40&&dy/(Date.now()-shT0)>.6;shDy=null;shBox=null;
  b.style.transition='transform .2s ease-out';const ov=b.parentElement;if(ov)ov.style.transition='background-color .2s';
  if(dy>b.offsetHeight/4||fast){b.style.transform='translateY(100%)';if(ov)ov.style.backgroundColor='rgba(0,0,0,0)';setTimeout(closeSheet,190)}
- else{b.style.transform='';if(ov)ov.style.backgroundColor=''}});
+ else{b.style.transform='';if(ov)ov.style.backgroundColor='';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetL){closeSheet();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.lesson.tap')){e.preventDefault();openSheet(e.target.dataset.id)}});
 function render(){
  const out=!user||recovery;
@@ -984,7 +985,7 @@ function render(){
  updNet();
  if(!loaded){$('#main').innerHTML='<div class="empty">'+(netErr?'אין חיבור לאינטרנט.':'טוען את היומן…')+'</div>';return}
  $('#main').innerHTML=tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay();
- {const sh=sheetHtml();$('#sheet').innerHTML=sh;document.body.classList.toggle('shopen',!!sh);shNew=false}
+ {const sh=sheetHtml();if(sh!==lastSh&&shDy===null){$('#sheet').innerHTML=sh;lastSh=sh}document.body.classList.toggle('shopen',!!sh);shNew=false}
  if(editId&&tab==='lessons'){const eb=S.bookings.find(x=>x.id===editId);if(eb)fillForm(eb)}
  tfUi();
  $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
