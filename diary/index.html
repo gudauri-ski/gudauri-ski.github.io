@@ -68,6 +68,7 @@ input[type=date],input[type=time]{min-width:0;max-width:100%;-webkit-appearance:
 #err{color:var(--danger);font-size:.88rem;min-height:1.2em;margin-top:8px}
 .empty{text-align:center;color:var(--mute);padding:28px 8px}
 .sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.stats .card{margin:0;padding:10px 12px}.stats small{display:block;color:var(--mute);font-size:.75rem}.stats b{display:block;font-weight:800;font-size:1.15rem;color:var(--brand)}
 .sum .card{margin:0}.sum small{color:var(--mute);display:block;font-size:.82rem}
 .sum b{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;font-size:1.4rem}.sum .due b{color:var(--accent)}
 .remain{margin-top:12px}
@@ -953,9 +954,9 @@ function vPay(){
  const L=S.lessons;
  let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
  const pastH=hrsOf(L.filter(l=>l.date<today()));
- h+=`<div class="card hours"><div><div class="sub">שעות הדרכה סגורות</div>${pastH?`<div class="sub">מתוכן ${pastH} כבר היו</div>`:''}</div><b>${hrsOf(L)}</b></div>`;
- h+=`<div class="card hours"><div><div class="sub">הזמנות סגורות</div></div><b>${S.bookings.length}</b></div>`;
- if(avgH(S.bookings))h+=`<div class="card hours"><div><div class="sub">ממוצע לשעה</div><div class="sub">לפי הסכומים שסוכמו</div></div><b>${avgH(S.bookings)}</b></div>`;
+ // Data: three small tiles in one row under a "נתונים" heading.
+ const tile=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`;
+ h+='<h2>נתונים</h2><div class="stats">'+tile('שעות הדרכה',hrsOf(L),pastH?`מתוכן ${pastH} היו`:'')+tile('הזמנות',S.bookings.length)+tile('ממוצע לשעה',avgH(S.bookings)||'—')+'</div>';
  if(!S.bookings.length)return h+'<div class="empty">אין הזמנות עדיין.</div>';
  h+=`<div class="card">${moneyRows(S.bookings,L,false)}</div>`;
  h+='<h2>הזמנות</h2>';
