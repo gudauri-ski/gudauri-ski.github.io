@@ -944,8 +944,8 @@ function moneyRows(B,L,hours){
  const h=hrsOf(L),row=(t,v)=>`<div class="mrow"><span>${t}</span><b>${v}</b></div>`;
  return (hours?row('הזמנות',B.length)+row('שיעורים',L.length)+row('שעות הדרכה',h)+(avgH(B)?row('ממוצע לשעה',avgH(B)):''):'')
   +row('מקדמות שהתקבלו',grp(dep)||'—')+(grp(sl)?row('מקדמות שהועברו לשירה לב',grp(sl)):'')
-  +row('מזומן',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
-  +(other?row('מזומן בשווי יורו',money(r2(cashEur),'€')):'')
+  +row('תשלום על השיעור',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
+  +(other?row('תשלום על השיעור בשווי יורו',money(r2(cashEur),'€')):'')
   +(grp(tips)?row('טיפים',grp(tips)):'')
   +row('ממתין לתשלום',grp(due)||'—');
 }
