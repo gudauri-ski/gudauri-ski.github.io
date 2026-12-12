@@ -164,7 +164,7 @@
       <p>ההזמנה תאושר ותשוריין באופן סופי עם קבלת המקדמה בפועל.</p>
 
       <h2>7. מיקום השיעור</h2>
-      <p>נקודת המפגש לשיעור היא ליד Dunkin' Donuts בגודאורי החדשה (New Gudauri), סמוך לגונדולה הראשית.</p>
+      <p>נקודת המפגש לשיעור היא ליד Dunkin' Donuts בגודאורי החדשה (New Gudauri), סמוך לגונדולה הראשית, אלא אם נקבע אחרת.</p>
       <p>במידה ואתם ישנים בגודאורי הישנה, יש לקחת בחשבון שמדובר במרחק של כמה דקות נסיעה במונית.</p>
 
       <h2>8. ביטוח ובטיחות</h2>
@@ -342,24 +342,23 @@ async function buildPdf(name, dateStr, sigUrl) {
     </div>`;
   blocks.push(sign);
 
-  // Lay blocks into A4 pages
-  const pages = [];
-  function newPage() {
-    const p = document.createElement("div"); p.className = "pdf-page"; stage.appendChild(p); pages.push(p); return p;
+  // Everything on one A4 page: shrink text and spacing step by step until it fits.
+  const page = document.createElement("div"); page.className = "pdf-page"; stage.appendChild(page);
+  const pages = [page];
+  blocks.forEach(b => page.appendChild(b));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const els = Array.from(page.querySelectorAll("h1,h2,p,li,.sub,.row,.pdf-sign,img"));
+  const base = els.map(e => { const cs = getComputedStyle(e); return { fs: parseFloat(cs.fontSize), mt: parseFloat(cs.marginTop), mb: parseFloat(cs.marginBottom), lh: cs.lineHeight, mh: parseFloat(cs.maxHeight) }; });
+  const maxH = 1123 - 40;
+  for (let k = 1; k >= 0.6; k -= 0.03) {
+    page.style.padding = `${Math.round(60 * k)}px ${Math.round(64 * Math.max(k, 0.8))}px`;
+    els.forEach((e, i) => { const b = base[i];
+      if (e.tagName === "IMG") { e.style.maxHeight = (b.mh * k) + "px"; return; }
+      e.style.fontSize = (b.fs * k) + "px"; e.style.marginTop = (b.mt * k) + "px"; e.style.marginBottom = (b.mb * k) + "px";
+      if (k < 0.85) e.style.lineHeight = "1.4"; });
+    const last = page.lastElementChild;
+    if (last.offsetTop + last.offsetHeight <= maxH) break;
   }
-  let page = newPage();
-  const maxH = 1123 - 60 - 50; // usable height (top padding, bottom room for footer)
-  for (const b of blocks) {
-    page.appendChild(b);
-    await new Promise(r => requestAnimationFrame(r));
-    const used = b.offsetTop + b.offsetHeight - 60;
-    if (used > maxH && page.children.length > 1) { page = newPage(); page.appendChild(b); }
-  }
-  pages.forEach((p, i) => {
-    const f = document.createElement("div"); f.className = "pdf-foot";
-    f.textContent = `עמוד ${i + 1} מתוך ${pages.length}`;
-    p.appendChild(f);
-  });
 
   // Wait for signature image + fonts
   await Promise.all(Array.from(stage.querySelectorAll("img")).map(img => img.complete ? 0 : new Promise(r => { img.onload = img.onerror = r; })));
