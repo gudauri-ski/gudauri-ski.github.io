@@ -491,7 +491,7 @@ const expJoin=(t,d)=>t?(t===EXP2&&d?t+' ('+d+')':t):'';
 // Shown text: the first-time choice is stored in singular; with 2+ students it reads in plural.
 const expTxt=b=>{const x=b.exp||'',n=b.n||(b.ages||[]).filter(Boolean).length||1;return n>1?x.replace(EXP1,EXP1P):x};
 const expSplit=b=>{if(b.expT!=null)return [EXP_OLD[b.expT]||b.expT,(b.expD||'').replace(/נסיון/g,'ניסיון')];const x=(b.exp||'').trim().replace(/נסיון/g,'ניסיון');if(!x)return ['',''];if(/ראשונ|מתחיל|אין ניסיון|ללא ניסיון|בלי ניסיון/.test(x))return [EXP1,''];if(/^(יש ניסיון|ניסיון קודם|ניסיון|עם ניסיון|עם ניסיון קודם)$/.test(x))return [EXP2,''];return [EXP2,x]};
-const mig=()=>{S.blocks=S.blocks||[];S.bookings.forEach(b=>{if(b.depSt==='הועבר לשירה לב'){const d=+b.dep||0;if(d){b.total=Math.max(0,Math.round(((+b.total||0)-d)*100)/100);b.note=((b.note||'')+(b.note?'\n':'')+'מקדמה של '+(b.cur||'€')+d+' הועברה לשירה לב (הורדה מהסכום)')}b.dep=0;b.depSt='ממתין';b.u=Date.now();migSave=true}if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
+const mig=()=>{S.blocks=S.blocks||[];if(user&&user.id==='4d247d51-fdc2-4de4-80ee-214eeb2846d1'&&S.tpl&&!(S.set||{}).tpl2){S.tpl='';S.tplU=Date.now();S.set=Object.assign({},S.set,{tpl2:1});S.setU=Date.now();migSave=true}S.bookings.forEach(b=>{if(b.depSt==='הועבר לשירה לב'){const d=+b.dep||0;if(d){b.total=Math.max(0,Math.round(((+b.total||0)-d)*100)/100);b.note=((b.note||'')+(b.note?'\n':'')+'מקדמה של '+(b.cur||'€')+d+' הועברה לשירה לב (הורדה מהסכום)')}b.dep=0;b.depSt='ממתין';b.u=Date.now();migSave=true}if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
 // ---- Cash payments in 4 currencies. Each payment keeps the day's rates (units per 1 euro), so its euro value never changes later.
 // p = {id, a: amount, c: 'EUR'|'USD'|'GEL'|'ILS', d: payment date, r: {USD,GEL,ILS}, rd: date of the rate}
 const CUR={EUR:'€',USD:'$',GEL:'₾',ILS:'₪'},CODES=['EUR','USD','GEL','ILS'];
@@ -569,7 +569,17 @@ function absorb(d){
  if(canon(M)!==canon(d))dirty=true;
  return changed;
 }
-async function fetchCloud(){const{data,error}=await sb.from('diaries').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;try{localStorage.setItem('ski-sync-at',Date.now())}catch(e){}return data&&data.data}
+// Saves download: first ask only for the cloud copy's save time (tiny). The whole diary is downloaded only when
+// that time differs from the last copy this device saw (cc, also kept in localStorage).
+let cc=null;
+const CCK=()=>'ski-cloud:'+user.id,ccKeep=(ts,data)=>{cc={uid:user.id,ts,data:JSON.parse(JSON.stringify(data))};try{localStorage.setItem(CCK(),JSON.stringify(cc))}catch(e){}};
+async function fetchCloud(){
+ if(!cc||cc.uid!==user.id){cc=null;try{cc=JSON.parse(localStorage.getItem(CCK())||'null')}catch(e){}}
+ if(cc&&cc.ts&&cc.data){const{data,error}=await sb.from('diaries').select('ts').eq('user_id',user.id).maybeSingle();if(error)throw error;
+  if(data&&+data.ts===+cc.ts){try{localStorage.setItem('ski-sync-at',Date.now())}catch(e){}return JSON.parse(JSON.stringify(cc.data))}}
+ const{data,error}=await sb.from('diaries').select('data,ts').eq('user_id',user.id).maybeSingle();if(error)throw error;try{localStorage.setItem('ski-sync-at',Date.now())}catch(e){}
+ if(data&&data.data&&data.ts)ccKeep(data.ts,data.data);
+ return data&&data.data}
 function save(){
  stamp();
  S.ts=Date.now();
@@ -579,7 +589,7 @@ function save(){
 }
 // Read the cloud copy, merge, then write the merged copy back.
 // Skips the write when the cloud already holds exactly this content.
-async function push(){const d=await fetchCloud(),ch=absorb(d);if(d&&d.bookings&&canon(S)===canon(d)){dirty=false;return ch}S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;return ch}
+async function push(){const d=await fetchCloud(),ch=absorb(d);if(d&&d.bookings&&canon(S)===canon(d)){dirty=false;return ch}S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;ccKeep(S.ts,S);return ch}
 async function flush(){
  if(saving||!dirty||!user||ro)return;
  saving=true;dirty=false;
@@ -697,6 +707,7 @@ function readImp(f){
  r.readAsText(f);
 }
 async function logout(){
+ try{localStorage.removeItem(CCK())}catch(e){}cc=null;
  if(dirty){try{await push();dirty=false}catch(e){}}
  await sb.auth.signOut().catch(()=>{});
  try{localStorage.removeItem('ski-last-user')}catch(e){}
@@ -710,7 +721,7 @@ const calUrl=l=>{const b=bOf(l),z=(d,t)=>{const[y,mo,da]=d.split('-').map(Number
 const waNum=b=>{let p=(b.phone||'').replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='972'+p.slice(1);return p};
 // Reminder message: each user writes their own (saved as S.tpl, synced). Placeholders are filled per lesson.
 // {תאריכים ושעות} expands to every upcoming lesson of the booking, one per line (the reminder is sent once, before the first lesson).
-const DEF_TPL='היי {שם}! ⛷️\nתזכורת לגבי הסקי בגודאורי:\n{תאריכים ושעות}\n\nנתראה על השלג! אם משהו משתנה, אפשר לכתוב לי כאן.';
+const DEF_TPL='היי {שם}! ⛷️\nתזכורת לגבי השיעור שלנו בתאריכים ושעות:\n{תאריכים ושעות}\nלשיעור יגיעו {משתתפים}.\nאנא אשרו שכל הפרטים נכונים.\nנתראה בקרוב🤍';
 const TPL_KEYS=[['{שם}','שם המזמין'],['{תאריכים ושעות}','תאריכים ושעות'],['{משתתפים}','משתתפים, גילאים וניסיון'],['{נשאר לתשלום}','נשאר לתשלום במזומן']];
 // {משתתפים}: "משתתף אחד בגיל 10, יש ניסיון" / "2 משתתפים בגילאים 23, 30, פעם ראשונה"
 const peopleTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [(n===1?'משתתף אחד':n+' משתתפים')+(a.length?(a.length>1?' בגילאים ':' בגיל ')+a.join(', '):''),expTxt(b)].filter(Boolean).join(', ')};
@@ -754,7 +765,7 @@ const ageHtml=(n,v=[])=>Array.from({length:n},(_,i)=>`<div><label>גיל תלמ�
 function bookingForm(){return `<div class="card">${1?`<div class="autofill"><label for="f-auto" style="margin-top:0">מילוי אוטומטי</label><textarea id="f-auto" rows="4" placeholder="הדבק כאן את ההודעה ששלחת ללקוח, למשל: אז קבענו ל22.1 בין 14-16 וב23.1 בין 12-13"></textarea><div class="acts"><button class="btn" id="autobtn" data-act="autoFill">מלא מההודעה</button><span class="sub" id="autonote"></span></div></div>`:''}<label for="f-name">שם המזמין</label><input id="f-name" autocomplete="off">
 <label for="f-phone">מספר טלפון</label><input id="f-phone" type="tel" inputmode="tel">
 <div class="acts" style="margin-top:0"><button type="button" class="ghost pkc" data-act="pickC">${icoContact} מאנשי הקשר</button><span class="sub" id="pcnote"></span></div>
-<div class="row"><div><label for="f-n">מספר תלמידים</label><select id="f-n">${[1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="f-expt">ניסיון</label><select id="f-expt"><option value="">בחירה</option><option>${EXP1}</option><option>${EXP2}</option></select></div></div>
+<div class="row"><div><label for="f-n">מספר תלמידים</label><select id="f-n">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><div><label for="f-expt">ניסיון</label><select id="f-expt"><option value="">בחירה</option><option>${EXP1}</option><option>${EXP2}</option></select></div></div>
 <div id="expdw" hidden><label for="f-expd">פירוט הניסיון (לא חובה)</label><input id="f-expd" placeholder="למשל: 3 ימים בשנה שעברה, גולש במסלולים כחולים"></div>
 <div class="ages" id="ages">${ageHtml(1)}</div>
 <h3>שיעורים</h3><div id="sess">${sessRow(1)}</div><div class="acts"><button class="ghost" data-act="addSess">+ הוספת שיעור נוסף להזמנה</button></div>
@@ -832,7 +843,7 @@ function selHtml(){
 let q='',qa={},qAdv=false;
 const qNorm=s=>String(s||'').toLowerCase().replace(/[\s\-()]/g,'');
 const qOn=()=>!!q||Object.values(qa).some(v=>v!=='');
-const QF=[['phone','טלפון','tel'],['from','שיעור מתאריך','date'],['to','עד תאריך','date'],['n','מספר גולשים',['1','2','3','4']],['age','גיל','number'],['exp','ניסיון',[EXP1,EXP2]],['total','סכום שסוכם','number'],['cur','מטבע',['€','₪']],['depSt','מקדמה',DEP],['due','תשלום',['שולם במלואו','נשאר לתשלום']],['terms','תנאי הזמנה',['נחתם','לא נחתם']],['note','הערות','text']];
+const QF=[['phone','טלפון','tel'],['from','שיעור מתאריך','date'],['to','עד תאריך','date'],['n','מספר גולשים',['1','2','3','4','5','6']],['age','גיל','number'],['exp','ניסיון',[EXP1,EXP2]],['total','סכום שסוכם','number'],['cur','מטבע',['€','₪']],['depSt','מקדמה',DEP],['due','תשלום',['שולם במלואו','נשאר לתשלום']],['terms','תנאי הזמנה',['נחתם','לא נחתם']],['note','הערות','text']];
 function qMatch(b){
  const v=k=>qa[k]||'',L=()=>S.lessons.filter(l=>l.bid===b.id);
  if(q&&!qNorm(b.name).includes(qNorm(q)))return false;
@@ -1032,23 +1043,20 @@ function bkSheet(x){
  const G=bkGroup(x),kv=(k,v)=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`,multi=G.length>1,rng=multi?fmtS(G[0].date)+' – '+fmtS(G[G.length-1].date):'';
  return `<div class="shov${shNew?' anim':''}" data-act="shClose"><div class="shbox" data-act="shIn" role="dialog" aria-modal="true" aria-label="פרטי האירוע"><div class="shgrab"></div><div class="shhd"><div style="flex:1;min-width:0"><div class="nm">${esc(bkName(x))}</div><div class="sub">${multi?rng:(x.date===today()?'היום':fmtD(x.date))} · ${bkWhen(x)}</div></div><button class="shb" data-act="editBlk" data-id="${x.id}" aria-label="עריכת האירוע" title="עריכה">${icoEdit}</button><button class="shb" data-act="shClose" aria-label="סגירה">${icoX}</button></div><div class="shsec"><h4>פרטים</h4>${kv('סוג',esc(x.kind))}${x.title?kv('שם',esc(x.title)):''}${kv(multi?'תאריכים':'תאריך',multi?rng+' ('+G.length+' ימים)':fmtD(x.date))}${kv('שעות',bkWhen(x))}</div><button class="ghost danger shdel" data-act="delBlk" data-id="${x.id}">${confirmId===x.id?'בטוח? לחיצה נוספת תמחק':(multi?'מחיקת האירוע (כל הימים)':'מחיקת האירוע')}</button></div></div>`;
 }
-// Welcome screen for a new user (and the same form later from the account menu): name, lesson type, prices, deposit, terms link.
+// Welcome screen for a new user (and the same form later from the account menu): name, lesson type, prices, deposit.
 function vSetup(first){
- const P=sv('prices')||[],k=sv('kind'),nm=['מודרך אחד','2 מודרכים','3 מודרכים','4 מודרכים'];
+ const P=sv('prices')||[],k=sv('kind'),nm=['מודרך אחד','2 מודרכים','3 מודרכים','4 מודרכים','5 מודרכים','6 מודרכים'],box=i=>`<div><label for="st-p${i}" class="sub" style="margin-top:4px">${nm[i]}</label><input id="st-p${i}" type="number" inputmode="decimal" min="0" value="${P[i]!=null?P[i]:''}"></div>`;
  return `<div class="card" style="margin-top:12px"><div class="nm">${first?'ברוכים הבאים ליומן 👋':'המחירון וההגדרות שלי'}</div>${first?'<p class="sub">כמה הגדרות קצרות כדי שהיומן יחשב לבד את המחירים. אפשר לשנות הכל אחר כך בתפריט החשבון.</p>':''}
 <label for="st-name">השם שלי (מופיע למעלה ביומן)</label><input id="st-name" autocomplete="name" value="${esc((S.set||{}).name||'')}" placeholder="למשל: שירה כהן">
 <label for="st-kind">מה אני מלמד/ת</label><select id="st-kind"><option value="ski"${k==='ski'?' selected':''}>⛷️ סקי</option><option value="board"${k==='board'?' selected':''}>🏂 סנובורד</option><option value="both"${k==='both'?' selected':''}>שניהם (אבחר בכל שיעור)</option></select>
-<label>מחיר לשעה (€), לפי מספר המודרכים</label><div class="row">${nm.slice(0,2).map((t,i)=>`<div><label for="st-p${i}" class="sub" style="margin-top:4px">${t}</label><input id="st-p${i}" type="number" inputmode="decimal" min="0" value="${P[i]!=null?P[i]:''}"></div>`).join('')}</div><div class="row">${nm.slice(2).map((t,j)=>{const i=j+2;return `<div><label for="st-p${i}" class="sub" style="margin-top:4px">${t}</label><input id="st-p${i}" type="number" inputmode="decimal" min="0" value="${P[i]!=null?P[i]:''}"></div>`}).join('')}</div>
+<label>מחיר לשעה (€), לפי מספר המודרכים</label>${[0,2,4].map(i=>`<div class="row">${box(i)}${box(i+1)}</div>`).join('')}
 <label for="st-dep">מקדמה (% מהסכום, 0 = בלי מקדמה)</label><input id="st-dep" type="number" inputmode="numeric" min="0" max="100" value="${sv('depPct')}">
-<label for="st-terms">קישור לדף תנאים לחתימה (לא חובה)</label><input id="st-terms" type="url" dir="ltr" placeholder="https://..." value="${esc(sv('terms'))}">
-<div class="sub" style="margin-top:4px">אם יש, יופיע כפתור לשלוח אותו ללקוח בוואטסאפ. אם אין, משאירים ריק.</div>
 <div id="err"></div><div class="acts"><button class="btn" data-act="setSave">${first?'שמירה והתחלה':'שמירה'}</button>${first?'':'<button class="ghost" data-act="setCancel">ביטול</button>'}</div></div>`;
 }
 function setSave(){
- const P=[0,1,2,3].map(i=>{const v=$('#st-p'+i).value.trim();return v===''?'':Math.max(0,+v||0)}),d=$('#st-dep').value.trim(),dep=d===''?10:+d,t=$('#st-terms').value.trim();
+ const P=[0,1,2,3,4,5].map(i=>{const v=$('#st-p'+i).value.trim();return v===''?'':Math.max(0,+v||0)}),d=$('#st-dep').value.trim(),dep=d===''?10:+d;
  if(!(dep>=0&&dep<=100)){err('אחוז המקדמה צריך להיות בין 0 ל־100');return}
- if(t&&!/^https?:\/\/\S+$/.test(t)){err('הקישור לתנאים צריך להתחיל ב־https://');return}
- S.set=Object.assign({},S.set,{name:$('#st-name').value.trim(),kind:$('#st-kind').value,prices:P,depPct:dep,terms:t,onb:1});
+ S.set=Object.assign({},S.set,{name:$('#st-name').value.trim(),kind:$('#st-kind').value,prices:P,depPct:dep,onb:1});
  setupOpen=false;save();render();setStatus('ההגדרות נשמרו');
 }
 function sheetHtml(){
@@ -1062,7 +1070,7 @@ function sheetHtml(){
  if(L.length>1)h+=sec('כל השיעורים בהזמנה ('+L.length+')',L.map(x=>kv(fmtS(x.date),x.start+'–'+x.end,x.id===l.id?'cur':'')).join(''));
  if(+b.total){const r=remOf(b),tips=(b.pays||[]).filter(x=>x.tip);
   h+=sec('תשלום',kv('סכום שסוכם',money(b.total,b.cur))+(+b.dep?kv('מקדמה',money(b.dep,b.cur)+' · '+esc(b.depSt||'')):'')+kv('שולם עד עכשיו',money(r2(paidOf(b)),b.cur))+`<div class="kv"><span>נשאר לתשלום</span><b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>`+(tips.length?kv('טיפים',tips.map(x=>(CUR[x.c]||'')+x.a).join(', ')):''))}
- h+=sec('תנאי הזמנה',(!b.terms&&sv('terms')&&p?`<div class="acts"><a class="ibtn" data-act="wa" href="${waLink(p,'היי '+first(b.name)+', זה הקישור לתנאי ההזמנה לחתימה: '+sv('terms'))}" target="_blank" rel="noopener">${icoWa} שליחת התנאים בוואטסאפ</a></div>`:'')+`<div class="kv"><span>${b.terms?'✓ נחתם':'לא נחתם'}</span><b>${tfsOf(b).map((f,i,A)=>`<button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${A.length>1?' '+(i+1):''}</button>`).join(' ')}</b></div>`);
+ h+=sec('תנאי הזמנה',`<div class="kv"><span>${b.terms?'✓ נחתם':'לא נחתם'}</span><b>${tfsOf(b).map((f,i,A)=>`<button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${A.length>1?' '+(i+1):''}</button>`).join(' ')}</b></div>`);
  if(b.note)h+=sec('הערות',`<div class="shnote">${esc(b.note)}</div>`);
  h+=`<button class="ghost danger shdel" data-act="del" data-id="${l.id}">${confirmId===l.id?'בטוח? לחיצה נוספת תמחק את השיעור':'מחיקת השיעור הזה'}</button></div></div>`;
  return h;
@@ -1111,8 +1119,8 @@ function addSess(){
 }
 // Auto price: 60€ an hour for one person + 20€ an hour for each extra person, by the hours of all lessons.
 // Stops once the total is typed by hand (or comes from an existing booking / pasted message).
-// Per-instructor settings (S.set, synced): price per hour by number of students, deposit %, lesson type, terms link.
-const SETD={prices:[60,80,100,120],depPct:10,kind:'ski',terms:''};
+// Per-instructor settings (S.set, synced): price per hour by number of students, deposit %, lesson type.
+const SETD={prices:[60,80,100,120,140,160],depPct:10,kind:'ski'};
 const sv=k=>{const x=(S.set||{})[k];return x!=null&&x!==''?x:SETD[k]};
 const depOf=v=>Math.round((+v||0)*sv('depPct'))/100;
 const kindTxt=k=>k==='board'?'סנובורד':'סקי';
@@ -1198,8 +1206,8 @@ function parseMsg(txt,todayStr){
  const ages=[],rAge=/(?:בן|בת|בני|בנות|גיל|גילאי|גילאים|גילים)\s*[-:]?\s*((?:\d{1,2}(?:\s*(?:,|ו-?|\/|&)\s*)?)+)/g;
  while((x=rAge.exec(T)))(x[1].match(/\d{1,2}/g)||[]).forEach(a=>{a=+a;if(a>=2&&a<=90)ages.push(a)});
  if(ages.length)out.ages=ages;
- const W={'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלושה':3,'שלוש':3,'ארבעה':4,'ארבע':4};
- const st=T.match(/(\d|אחד|אחת|שני|שתי|שניים|שתיים|שלושה|שלוש|ארבעה|ארבע)\s*(?:משתתפים|משתתפות|תלמידים|תלמידות|ילדים|ילדות|אנשים|גולשים|גולשות|בנות|בנים)/);
+ const W={'אחד':1,'אחת':1,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלושה':3,'שלוש':3,'ארבעה':4,'ארבע':4,'חמישה':5,'חמש':5,'שישה':6,'שש':6};
+ const st=T.match(/(\d|אחד|אחת|שני|שתי|שניים|שתיים|שלושה|שלוש|ארבעה|ארבע|חמישה|חמש|שישה|שש)\s*(?:משתתפים|משתתפות|תלמידים|תלמידות|ילדים|ילדות|אנשים|גולשים|גולשות|בנות|בנים)/);
  out.students=st?(+st[1]||W[st[1]]):/(?:^|\s)זוג(?:\s|$)/.test(T)?2:ages.length||undefined;
  // experience
  if(/פעם ראשונה|פעם הראשונה|מתחיל|מתחילה|מתחילים|אין (?:להם |לו |לה )?ני?סיון|ללא ני?סיון|בלי ני?סיון|לא גלש|לא גלשו|לא גלשה/.test(T))out.exp=EXP1;
@@ -1236,7 +1244,7 @@ async function autoFill(){
   return;
  }
  btn.disabled=true;n.textContent='קורא את ההודעה…';
- const prompt='אתה מחלץ פרטי הזמנה לשיעורי סקי מהודעה. החזר JSON בלבד עם המפתחות: name (שם המזמין), phone (מספר טלפון כפי שמופיע, או ""), students (מספר תלמידים, 1 עד 4), ages (מערך גילאים של התלמידים, מספרים), exp (ניסיון בקצרה, למשל "יש ניסיון" או "מתחילים", או ""), total (הסכום שסוכם, מספר או null), cur ("€" או "₪" או null), dep (סכום מקדמה, מספר או null), depSt ("שולם" אם נאמר שהמקדמה שולמה, אחרת "ממתין"), note (הערות נוספות שלא נכנסו לשדות אחרים, או ""), lessons (מערך של {date:"YYYY-MM-DD",start:"HH:MM",end:"HH:MM"}). התאריך של היום הוא '+today()+'. אם השנה חסרה, בחר את התאריך הקרוב הבא. שעות בפורמט 24 שעות. מה שלא מופיע בהודעה השאר "" או null. ההודעה:\n'+txt;
+ const prompt='אתה מחלץ פרטי הזמנה לשיעורי סקי מהודעה. החזר JSON בלבד עם המפתחות: name (שם המזמין), phone (מספר טלפון כפי שמופיע, או ""), students (מספר תלמידים, 1 עד 6), ages (מערך גילאים של התלמידים, מספרים), exp (ניסיון בקצרה, למשל "יש ניסיון" או "מתחילים", או ""), total (הסכום שסוכם, מספר או null), cur ("€" או "₪" או null), dep (סכום מקדמה, מספר או null), depSt ("שולם" אם נאמר שהמקדמה שולמה, אחרת "ממתין"), note (הערות נוספות שלא נכנסו לשדות אחרים, או ""), lessons (מערך של {date:"YYYY-MM-DD",start:"HH:MM",end:"HH:MM"}). התאריך של היום הוא '+today()+'. אם השנה חסרה, בחר את התאריך הקרוב הבא. שעות בפורמט 24 שעות. מה שלא מופיע בהודעה השאר "" או null. ההודעה:\n'+txt;
  try{fillFrom(await sampleFn.json(prompt,{modelTier:'quick'}));n.textContent='מולא. בדוק את הפרטים ותקן אם צריך.'}
  catch(e){n.textContent=e&&e.code==='not_granted'?'צריך לאשר שימוש ב-Claude כדי למלא אוטומטית.':'לא הצלחתי למלא, נסה שוב או מלא ידנית.'}
  btn.disabled=false;
@@ -1244,7 +1252,7 @@ async function autoFill(){
 function fillFrom(d){
  const set=(id,v)=>{const e=$(id);if(e&&v!=null&&v!=='')e.value=v};
  set('#f-name',d.name);set('#f-phone',d.phone);if(d.exp)setExp(...expSplit({exp:d.exp}));set('#f-note',d.note);
- const ag=(d.ages||[]).map(x=>+x||''),n=Math.min(4,Math.max(1,+d.students||ag.length||1));
+ const ag=(d.ages||[]).map(x=>+x||''),n=Math.min(6,Math.max(1,+d.students||ag.length||1));
  $('#f-n').value=n;$('#ages').innerHTML=ageHtml(n,ag);
  if(d.cur==='€'||d.cur==='₪')$('#f-cur').value=d.cur;
  const dp=$('#f-dep');
