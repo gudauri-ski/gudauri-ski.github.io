@@ -331,7 +331,7 @@ a.ibtn:not([data-act]) svg{color:#1fa855}
 .aclist{margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .acrow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);font-size:.95rem;text-align:start;border-radius:0}
 .aclist>.acrow:first-child{border-top:0}
-.acrow .act{flex:1}.acrow .linkb{padding:0 2px;font-size:.88rem}
+.acrow .act{flex:1}.acsub{display:block;font-size:.8rem;color:var(--mute);margin-top:2px;line-height:1.4}.acon{color:var(--ok)}.acbtns{display:flex;gap:10px;flex:none}.acgo{flex:none;background:var(--brand);color:#fff;border-radius:99px;padding:6px 14px;font-size:.85rem;font-weight:600}.acrow .linkb{padding:0 2px;font-size:.88rem}
 .aci{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sky);color:var(--brand);display:flex;align-items:center;justify-content:center}.aci svg{width:19px;height:19px}
 .acch{width:18px;height:18px;color:var(--mute)}
 .acout{display:block;width:100%;margin-top:12px;background:transparent;border:0;color:var(--danger);font-size:.92rem;padding:10px}
@@ -715,7 +715,7 @@ async function authGo(){
 document.addEventListener('submit',e=>{if(e.target.id==='authf'){e.preventDefault();authGo()}});
 
 // ---- Account window: backup file, import, sign out
-function openAcct(){$('#acctpush').innerHTML=pushHere?'<div class="acrow nob"><span class="aci">'+icoBell+'</span><span class="act">התראות פעילות במכשיר הזה</span><button class="linkb" data-act="pushOff">כיבוי</button></div>':'';$('#acctmail').textContent=user?user.email:'';$('#myname').value=(S.set||{}).name||'';$('#acctm').hidden=false}
+function openAcct(){acctPush();pushCheck();$('#acctmail').textContent=user?user.email:'';$('#myname').value=(S.set||{}).name||'';$('#acctm').hidden=false}
 function exportFile(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='ski-diary-backup-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function readImp(f){
  if(!f)return;const r=new FileReader();
@@ -922,15 +922,24 @@ let pushHere=false;
 const b64u=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const devName=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'אייפון':/iPad/.test(u)?'אייפד':/Android/.test(u)?'אנדרואיד':/Mac/.test(u)?'מק':/Windows/.test(u)?'מחשב':'מכשיר'};
 const pushSt=()=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ios&&!navigator.standalone?'ios':'unsupported';return Notification.permission==='denied'?'denied':'ok'};
-async function pushCheck(){try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription(),v=!!s&&((S.set||{}).push||[]).some(x=>x.e===s.endpoint);if(v!==pushHere){pushHere=v;if(tab==='remind')render()}}catch(e){}}
+async function pushCheck(){try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription(),v=!!s&&((S.set||{}).push||[]).some(x=>x.e===s.endpoint);if(v!==pushHere){pushHere=v;if(tab==='remind')render()}}catch(e){}if(!$('#acctm').hidden)acctPush()}
 async function pushOn(){
- try{if(await Notification.requestPermission()!=='granted'){setStatus('ההתראות לא אושרו');render();return}
+ try{if(await Notification.requestPermission()!=='granted'){setStatus('ההתראות לא אושרו');render();acctPush();return}
   const r=await navigator.serviceWorker.register('push-sw.js');await navigator.serviceWorker.ready;
   const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
   const j=s.toJSON(),L=((S.set||{}).push||[]).filter(x=>x.e!==j.endpoint);L.push({e:j.endpoint,k:j.keys,d:devName(),t:Date.now()});
-  S.set=Object.assign({},S.set,{push:L});save();pushHere=true;setStatus('ההתראות הופעלו במכשיר הזה');render()}
+  S.set=Object.assign({},S.set,{push:L});save();pushHere=true;setStatus('ההתראות הופעלו במכשיר הזה');render();acctPush()}
  catch(e){console.error(e);setStatus('לא הצלחתי להפעיל התראות')}}
-async function pushOff(){try{localStorage.removeItem('push-tested')}catch(e){}$('#acctm').hidden=true;try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s){S.set=Object.assign({},S.set,{push:((S.set||{}).push||[]).filter(x=>x.e!==s.endpoint)});save();await s.unsubscribe()}}catch(e){}pushHere=false;render()}
+async function pushOff(){try{localStorage.removeItem('push-tested')}catch(e){}try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s){S.set=Object.assign({},S.set,{push:((S.set||{}).push||[]).filter(x=>x.e!==s.endpoint)});save();await s.unsubscribe()}}catch(e){}pushHere=false;render();acctPush();setStatus('ההתראות כובו במכשיר הזה')}
+// Notifications row in the account window: tells whether THIS device gets the "time to send a reminder" alerts, and turns them on/off.
+function acctPush(){
+ const o=$('#acctpush');if(!o)return;const st=pushSt(),n=((S.set||{}).push||[]).length,rd=remDays(),row=(t,sub,btn)=>`<div class="acrow nob"><span class="aci">${icoBell}</span><span class="act">${t}${sub?`<span class="acsub">${sub}</span>`:''}</span>${btn||''}</div>`;
+ if(pushHere)o.innerHTML=row('התראות על תזכורות: <b class="acon">פעיל</b>',`במכשיר הזה תגיע התראה ${daysTxt(rd)} לפני שיעור, כשצריך לשלוח ללקוח תזכורת`,'<span class="acbtns"><button class="linkb" data-act="pushTest">בדיקה</button><button class="linkb" data-act="pushOff">כיבוי</button></span>');
+ else if(st==='ios')o.innerHTML=row('התראות על תזכורות: כבוי','כדי להפעיל באייפון: בספארי לוחצים על כפתור השיתוף, ואז "הוספה למסך הבית". פותחים את היומן מהאייקון החדש ומפעילים כאן.');
+ else if(st==='unsupported')o.innerHTML=row('התראות על תזכורות','הדפדפן הזה לא תומך בהתראות.');
+ else if(st==='denied')o.innerHTML=row('התראות על תזכורות: חסום','ההתראות חסומות במכשיר הזה. אפשר לאשר אותן בהגדרות של הטלפון או הדפדפן.');
+ else o.innerHTML=`<button class="acrow" data-act="pushOn"><span class="aci">${icoBell}</span><span class="act">הפעלת התראות על תזכורות<span class="acsub">כבוי במכשיר הזה${n?' (פעיל ב־'+(n===1?'מכשיר אחר':n+' מכשירים אחרים')+')':''}. התראה ${daysTxt(rd)} לפני שיעור, כשצריך לשלוח ללקוח תזכורת.</span></span><span class="acgo">הפעלה</span></button>`;
+}
 function pushCard(rd){
  if(pushHere&&localStorage.getItem('push-tested'))return '';
  const st=pushSt(),n=((S.set||{}).push||[]).length;let p,btn='';
@@ -944,7 +953,7 @@ function pushCard(rd){
 function vRemind(){
  const t=today(),all=S.lessons.filter(l=>l.date>=t).sort(cmp),rd=remDays(),lim=addD(t,rd),due=remList().filter(x=>!x.b.rem&&x.l.date<=lim);
  pushCheck();
- let h=pushCard(rd);
+ let h='';
  h+=`<div class="remset"><label for="remd" style="margin:0">להזכיר לשלוח</label><select id="remd">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===rd?' selected':''}>${daysTxt(n)}</option>`).join('')}</select><span>לפני השיעור</span></div>`;
  h+='<h2>לשלוח עכשיו</h2>';
  h+=due.length?due.map(({b,l})=>remCard(b,l,true)).join(''):'<div class="nolsn">אין תזכורות לשלוח כרגע.</div>';
