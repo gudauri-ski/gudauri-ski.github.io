@@ -227,6 +227,8 @@ nav button.has::after{content:attr(data-n);position:absolute;top:2px;inset-inlin
 .pkc{font-size:.85rem;padding:6px 10px;margin-top:6px}
 #offl{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;z-index:30;text-align:center}
 #offl[hidden]{display:none}
+.offbar{background:#fff4e5;color:#8a4b00;border:1px solid #f3d2a2;border-radius:12px;padding:8px 12px;margin-top:12px;font-size:.85rem;text-align:center;line-height:1.4}
+body.ro [data-act=addB],body.ro [data-act=addBlk],body.ro [data-act=edit],body.ro [data-act=editBlk],body.ro [data-act=del],body.ro [data-act=delBlk],body.ro [data-act=delPay],body.ro [data-act=addPay],body.ro [data-act=addTip],body.ro [data-act=rmTf],body.ro [data-act=remind],body.ro [data-act=unrem],body.ro .padd{display:none!important}
 .facts{margin-top:4px;font-size:.9rem;line-height:1.55;color:var(--ink)}
 .facts span{color:var(--mute)}
 .nt{margin-top:8px}
@@ -431,7 +433,7 @@ body.shopen{overflow:hidden}
 </header>
 <main id="main"></main>
 <div id="sheet"></div>
-<div id="offl" hidden><div class="askbox"><p class="nm">אין חיבור לאינטרנט</p><p class="sub">היומן עובד רק עם אינטרנט, כדי שתמיד תראה את הנתונים העדכניים. כשהחיבור יחזור הוא ייפתח שוב לבד.</p><div class="acts" style="justify-content:center"><button class="btn" data-act="retry">לנסות שוב</button></div></div></div>
+<div id="offl" hidden><div class="askbox"><p class="nm">אין חיבור לאינטרנט</p><p class="sub">עוד אין במכשיר הזה עותק של היומן. כשהחיבור יחזור הוא ייפתח לבד, ומאז הוא יעבוד גם בלי קליטה (לצפייה בלבד).</p><div class="acts" style="justify-content:center"><button class="btn" data-act="retry">לנסות שוב</button></div></div></div>
 <div id="toast" role="status"></div>
 <div id="ask" hidden><div class="askbox"><div id="askq"><p id="asktxt" class="nm"></p><p class="sub">כן: ימחק כאן, ואראה לך קישורים לימים של האירועים ב-Google Calendar כדי שתמחק אותם שם. לא: ימחק רק כאן.</p><div class="acts"><button class="btn" data-act="askYes">כן</button><button class="ghost" data-act="askNo">לא</button><button class="ghost" data-act="askCancel">ביטול</button></div></div><div id="askl" hidden><p class="nm">למחיקה ב-Google Calendar</p><p class="sub">לחץ על כל יום, מצא את האירוע של <span id="askname"></span> ומחק אותו.</p><div id="asklist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askc" hidden><p class="nm">לעדכן גם ב-Google Calendar</p><p class="sub">שיעור של <span id="askcname"></span> כבר היה ביומן, והמועד שלו השתנה. היומן לא מתעדכן לבד: מחק שם את האירוע הישן והוסף את החדש.</p><div id="askclist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div></div></div>
 <div id="acctm" hidden><div class="askbox"><p class="nm" style="margin:0">החשבון שלי</p><p class="sub" id="acctmail" dir="ltr" style="text-align:start;margin:4px 0 0"></p><label for="myname">השם שלי (מופיע למעלה ביומן)</label><input id="myname" type="text" autocomplete="name" placeholder="למשל: שירה כהן"><div id="acctpush"></div><div class="stack"><button class="ghost" data-act="exp">שמירת גיבוי לקובץ</button><label class="ghost" style="color:var(--mute)">ייבוא נתונים מקובץ גיבוי<input type="file" id="impf" accept=".json,application/json" hidden></label><div id="impq"></div><button class="ghost danger" data-act="logout">יציאה מהחשבון</button><button class="btn" data-act="acctClose">סגירה</button></div></div></div>
@@ -565,7 +567,7 @@ function absorb(d){
  if(canon(M)!==canon(d))dirty=true;
  return changed;
 }
-async function fetchCloud(){const{data,error}=await sb.from('diaries').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;return data&&data.data}
+async function fetchCloud(){const{data,error}=await sb.from('diaries').select('data').eq('user_id',user.id).maybeSingle();if(error)throw error;try{localStorage.setItem('ski-sync-at',Date.now())}catch(e){}return data&&data.data}
 function save(){
  stamp();
  S.ts=Date.now();
@@ -577,7 +579,7 @@ function save(){
 // Skips the write when the cloud already holds exactly this content.
 async function push(){const d=await fetchCloud(),ch=absorb(d);if(d&&d.bookings&&canon(S)===canon(d)){dirty=false;return ch}S.ts=Date.now();keepLocal();const{error}=await sb.from('diaries').upsert({user_id:user.id,data:S,ts:S.ts});if(error)throw error;return ch}
 async function flush(){
- if(saving||!dirty||!user)return;
+ if(saving||!dirty||!user||ro)return;
  saving=true;dirty=false;
  let ok=false,ch=false;try{ch=await push();ok=true}catch(e){}
  saving=false;
@@ -601,7 +603,7 @@ async function backup(){
  }catch(e){}
 }
 async function start(u){
- user=u;S={bookings:[],lessons:[]};dirty=false;
+ user=u;try{localStorage.setItem('ski-last-user',JSON.stringify({id:u.id,email:u.email||''}))}catch(e){}S={bookings:[],lessons:[]};dirty=false;
  try{const c=localStorage.getItem(LK());if(c)S=JSON.parse(c)}catch(e){}
  if(!S.bookings)S={bookings:[],lessons:[]};
  mig();prev=snap(S);tab=(t=>['cal','remind','pay'].includes(t)?t:'lessons')(new URLSearchParams(location.search).get('tab'));adding=false;editId=null;calD=null;calSel=null;confirmId=null;
@@ -610,18 +612,22 @@ async function start(u){
 }
 // Online only: the diary is shown only after the cloud copy is read. Without internet a full-screen notice covers the app.
 // (This device's copy is kept only so unsent changes are not lost; it is never shown on its own.)
-let loaded=false,netErr=false;
+let loaded=false,netErr=false,ro=false,offStub=false;
+// Offline on the mountain: when the cloud can't be reached, show this device's last copy READ ONLY (nothing can be changed until the internet is back).
+const RO_ACTS=new Set(['edit','editBlk','del','delBlk','delPay','addPay','addTip','addB','addBlk','saveB','saveBlk','remind','unrem','cal','rmTf','pushOn','pushOff','tplReset','tplIns','logout','addSess','rmSess','pickC','autoFill']);
+const syncAt=()=>{try{return +localStorage.getItem('ski-sync-at')||0}catch(e){return 0}};
+const offBanner=()=>{const t=syncAt();let w='';if(t){const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');w=new Date().toDateString()===d.toDateString()?'היום ב־'+hm:d.getDate()+'.'+(d.getMonth()+1)+' ב־'+hm}return `<div class="offbar">📵 אין קליטה. מוצג מה שנשמר${w?' '+w:''}. אפשר רק לצפות, העריכה תחזור כשיהיה אינטרנט.</div>`};
 async function load(){
  loaded=false;netErr=false;render();
- try{await pull();loaded=true;if(dirty)flush();backup()}catch(e){netErr=true}
+ try{await Promise.race([pull(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),9000))]);loaded=true;ro=false;if(dirty)flush();backup()}catch(e){netErr=true;if(S.bookings.length||S.lessons.length){ro=true;loaded=true}}
  if(!adding&&!editId&&!recovery)render();else updNet();
 }
-const updNet=()=>{const o=$('#offl');if(o)o.hidden=!(user&&!recovery&&(netErr||!navigator.onLine))};
-addEventListener('offline',updNet);
-addEventListener('online',()=>{updNet();if(user&&!recovery){if(!loaded)load();else{dirty=true;flush();pull().then(ch=>{if(ch&&!adding&&!editId)render()}).catch(()=>{})}}});
+const updNet=()=>{const o=$('#offl');if(o)o.hidden=!(user&&!recovery&&!loaded&&(netErr||!navigator.onLine))};
+addEventListener('offline',()=>{if(user&&loaded&&!ro){ro=true;if(!adding&&!editId)render()}updNet()});
+addEventListener('online',()=>{if(offStub){location.reload();return}updNet();if(user&&!recovery){if(!loaded||ro)load();else{dirty=true;flush();pull().then(ch=>{if(ch&&!adding&&!editId)render()}).catch(()=>{})}}});
 document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='hidden'){dirty=true;flush()}
- else if(user&&!recovery&&!loaded)load();
+ else if(user&&!recovery&&(!loaded||ro))load();
  else if(user&&!recovery&&!dirty&&!saving)pull().then(ch=>{if(dirty)flush();if(ch&&!adding&&!editId)render()}).catch(()=>{});
 });
 addEventListener('pagehide',()=>{dirty=true;flush()});
@@ -691,6 +697,7 @@ function readImp(f){
 async function logout(){
  if(dirty){try{await push();dirty=false}catch(e){}}
  await sb.auth.signOut().catch(()=>{});
+ try{localStorage.removeItem('ski-last-user')}catch(e){}
  user=null;S={bookings:[],lessons:[]};$('#acctm').hidden=true;authMode='in';authMsg='';render();
 }
 const agesTxt=b=>{const a=(b.ages||[]).filter(Boolean),n=b.n||a.length||1;return [n>1?n+' תלמידים':'',a.length?(a.length>1?'גילאים ':'גיל ')+a.join(', '):''].filter(Boolean).join(', ')};
@@ -1056,12 +1063,12 @@ document.addEventListener('touchend',()=>{if(shDy===null||!shBox)return;const b=
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetL){closeSheet();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tap[data-act=openL]')){e.preventDefault();openSheet(e.target.dataset.id)}});
 function render(){
  const out=!user||recovery;
- document.body.classList.toggle('noauth',out);$('#acct').hidden=out;
+ document.body.classList.toggle('noauth',out);document.body.classList.toggle('ro',!!(ro&&!out));$('#acct').hidden=out;
  if(!authReady){$('#main').innerHTML='';return}
  if(out){updNet();$('#htitle').textContent='יומן שיעורי סקי';$('#hdate').textContent='';$('#main').innerHTML=vAuth();return}
  updNet();
  if(!loaded){$('#main').innerHTML='<div class="empty">'+(netErr?'אין חיבור לאינטרנט.':'טוען את היומן…')+'</div>';return}
- $('#main').innerHTML=tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay();
+ $('#main').innerHTML=(ro?offBanner():'')+(tab==='lessons'?vLessons():tab==='cal'?vCal():tab==='remind'?vRemind():vPay());
  if(adding&&!editId&&$('#f-total')&&!$('#f-total').value){autoPrice();cash()}
  {const sh=sheetHtml();if(sh!==lastSh&&shDy===null){$('#sheet').innerHTML=sh;lastSh=sh}document.body.classList.toggle('shopen',!!sh);shNew=false}
  if(editId&&tab==='lessons'){const eb=S.bookings.find(x=>x.id===editId);if(eb)fillForm(eb)}
@@ -1096,11 +1103,22 @@ function fillForm(b){
  if(L.length){$('#sess').innerHTML=L.map((l,i)=>sessRow(i+1)).join('');$$('#sess .sess').forEach((r,i)=>{const l=L[i];r.dataset.id=l.id;r.querySelector('.s-date').value=l.date;setT(r.querySelector('.s-st'),l.start);setT(r.querySelector('.s-en'),l.end);r.querySelector('.s-dur').value=l.dur})}
  $('[data-act=saveB]').textContent='שמירת שינויים';cash();
 }
+let clashOk='';
 function saveBooking(){
  const name=$('#f-name').value.trim();if(!name){err('הכנס שם המזמין');return false}
  const rows=$$('#sess .sess').map(r=>({id:r.dataset.id||'',date:r.querySelector('.s-date').value,start:r.querySelector('.s-st').value,end:r.querySelector('.s-en').value,dur:+r.querySelector('.s-dur').value}));
  if(rows.some(r=>!r.date||!r.start||!r.end)){err('חסרים תאריך או שעות באחד השיעורים');return false}
  if(rows.some(r=>mins(r.end)<=mins(r.start))){err('שעת הסיום צריכה להיות אחרי שעת ההתחלה');return false}
+ // Clash warning: another lesson or an event (break / day off / event) at the same time. Second tap on save = save anyway.
+ {const mine=new Set(editId?S.lessons.filter(l=>l.bid===editId).map(l=>l.id):[]),hit=[],ov=(a1,a2,b1,b2)=>mins(a1)<mins(b2)&&mins(b1)<mins(a2),fd=d=>{const q=d.split('-');return +q[2]+'.'+ +q[1]};
+  rows.forEach((r,i)=>{
+   rows.forEach((q,j)=>{if(j>i&&q.date===r.date&&ov(r.start,r.end,q.start,q.end))hit.push('שיעור '+(i+1)+' ושיעור '+(j+1)+' באותה שעה')});
+   S.lessons.forEach(l=>{if(!mine.has(l.id)&&l.date===r.date&&l.start&&l.end&&ov(r.start,r.end,l.start,l.end)){const o=S.bookings.find(x=>x.id===l.bid);hit.push((o?o.name:'שיעור אחר')+' ב־'+fd(l.date)+' '+l.start+'–'+l.end)}});
+   (S.blocks||[]).forEach(x=>{if(x.date===r.date&&(x.all||(x.start&&x.end&&ov(r.start,r.end,x.start,x.end))))hit.push((x.title||x.kind)+' ב־'+fd(x.date)+' '+(x.all?'(כל היום)':x.start+'–'+x.end))});
+  });
+  const sig=[...new Set(hit)].join(' · ');
+  if(sig&&clashOk!==sig){clashOk=sig;err('⚠️ יש התנגשות עם: '+sig+'. אפשר לשנות את השעה, או ללחוץ שוב על "שמירת הזמנה" כדי לשמור בכל זאת.');const e=$('#err');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return false}
+  clashOk='';}
  const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:+$('#f-dep').value||0,depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
  const oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
  // Lessons of this booking that were already in Google Calendar, to spot the ones that moved or were removed.
@@ -1267,6 +1285,7 @@ function showLinks(d){$('#askq').hidden=true;$('#askc').hidden=true;$('#askl').h
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
+ if(ro&&RO_ACTS.has(a)){setStatus('אין קליטה: אפשר רק לצפות כרגע');return}
  if(a==='authMode'){keepEmail();authMode=id;authMsg='';render();return}
  if(a==='acct'){openAcct();return}
  if(a==='shIn')return;
@@ -1368,14 +1387,18 @@ if(sb)sb.auth.onAuthStateChange((ev,session)=>{
   authReady=true;
   if(ev==='PASSWORD_RECOVERY'){recovery=true;user=u;render();return}
   if(u&&(!user||user.id!==u.id))start(u);
-  else if(!u&&user){user=null;S={bookings:[],lessons:[]};render()}
+  else if(!u&&user&&!offStub){user=null;S={bookings:[],lessons:[]};render()}
   else if(!u)render();
  },0);
 });
-// No offline mode any more: remove the old offline helper (service worker) and its saved copies.
-// The notifications helper (push-sw.js) stays; it caches nothing.
-if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{const w=r.active||r.waiting||r.installing;if(!w||!/push-sw\.js$/.test(w.scriptURL))r.unregister()})).catch(()=>{});
-if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{});
+// Offline start: if after a few seconds nobody is signed in and the server can't be reached, open the last user's copy read only.
+setTimeout(async()=>{if(user||!sb)return;let lu=null;try{lu=JSON.parse(localStorage.getItem('ski-last-user')||'null')}catch(e){}if(!lu||!localStorage.getItem('ski-diary-v2:'+lu.id))return;
+ let off=!navigator.onLine;if(!off)try{const c=new AbortController();setTimeout(()=>c.abort(),4000);await fetch(SB_URL+'/auth/v1/health',{headers:{apikey:SB_KEY},signal:c.signal})}catch(e){off=true}
+ if(off&&!user){offStub=true;authReady=true;start(lu)}},3500);
+// One helper (push-sw.js) shows notifications and keeps a copy of the page so it opens without internet. Any other old helper is removed.
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.filter(r=>{const w=r.active||r.waiting||r.installing;return w&&!/push-sw\.js$/.test(w.scriptURL)}).map(r=>r.unregister()))).catch(()=>{}).then(()=>navigator.serviceWorker.register('push-sw.js')).catch(()=>{});
+if(window.caches)caches.keys().then(ks=>ks.forEach(k=>{if(k!=='diary-offline-v1')caches.delete(k)})).catch(()=>{});
+
 </script>
 </body>
 </html>
