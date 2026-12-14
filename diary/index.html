@@ -49,6 +49,7 @@ button{cursor:pointer}
 .pill{border-radius:99px;padding:6px 12px;font-size:.86rem;font-weight:500;background:var(--okbg);color:var(--ok)}
 .ibtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.86rem;color:var(--ink);text-decoration:none;background:transparent}
 .ibtn.done{color:var(--ok);border-color:var(--ok);background:var(--okbg)}
+#asknlist .ibtn{width:100%;justify-content:center;padding:12px;margin-top:8px;font-size:.95rem}
 .ibtn svg{width:18px;height:18px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:6px}a.btn svg{width:18px;height:18px}
 .trash{position:absolute;inset-block-start:8px;inset-inline-end:8px;background:none;border:0;color:var(--danger);padding:4px;border-radius:8px;font-size:.78rem;line-height:1}
@@ -435,7 +436,7 @@ body.shopen{overflow:hidden}
 <div id="sheet"></div>
 <div id="offl" hidden><div class="askbox"><p class="nm">אין חיבור לאינטרנט</p><p class="sub">עוד אין במכשיר הזה עותק של היומן. כשהחיבור יחזור הוא ייפתח לבד, ומאז הוא יעבוד גם בלי קליטה (לצפייה בלבד).</p><div class="acts" style="justify-content:center"><button class="btn" data-act="retry">לנסות שוב</button></div></div></div>
 <div id="toast" role="status"></div>
-<div id="ask" hidden><div class="askbox"><div id="askq"><p id="asktxt" class="nm"></p><p class="sub">כן: ימחק כאן, ואראה לך קישורים לימים של האירועים ב-Google Calendar כדי שתמחק אותם שם. לא: ימחק רק כאן.</p><div class="acts"><button class="btn" data-act="askYes">כן</button><button class="ghost" data-act="askNo">לא</button><button class="ghost" data-act="askCancel">ביטול</button></div></div><div id="askl" hidden><p class="nm">למחיקה ב-Google Calendar</p><p class="sub">לחץ על כל יום, מצא את האירוע של <span id="askname"></span> ומחק אותו.</p><div id="asklist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askc" hidden><p class="nm">לעדכן גם ב-Google Calendar</p><p class="sub">שיעור של <span id="askcname"></span> כבר היה ביומן, והמועד שלו השתנה. היומן לא מתעדכן לבד: מחק שם את האירוע הישן והוסף את החדש.</p><div id="askclist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div></div></div>
+<div id="ask" hidden><div class="askbox"><div id="askq"><p id="asktxt" class="nm"></p><p class="sub">כן: ימחק כאן, ואראה לך קישורים לימים של האירועים ב-Google Calendar כדי שתמחק אותם שם. לא: ימחק רק כאן.</p><div class="acts"><button class="btn" data-act="askYes">כן</button><button class="ghost" data-act="askNo">לא</button><button class="ghost" data-act="askCancel">ביטול</button></div></div><div id="askl" hidden><p class="nm">למחיקה ב-Google Calendar</p><p class="sub">לחץ על כל יום, מצא את האירוע של <span id="askname"></span> ומחק אותו.</p><div id="asklist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askc" hidden><p class="nm">לעדכן גם ב-Google Calendar</p><p class="sub">שיעור של <span id="askcname"></span> כבר היה ביומן, והמועד שלו השתנה. היומן לא מתעדכן לבד: מחק שם את האירוע הישן והוסף את החדש.</p><div id="askclist"></div><div class="acts"><button class="ghost" data-act="askDone">סיימתי</button></div></div><div id="askn" hidden><p class="nm" id="askntitle"></p><p class="sub" id="asknsub"></p><div id="asknlist"></div><div class="acts"><button class="ghost" data-act="askDone" id="askndone">לא עכשיו</button></div></div></div></div>
 <div id="acctm" hidden><div class="askbox"><p class="nm" style="margin:0">החשבון שלי</p><p class="sub" id="acctmail" dir="ltr" style="text-align:start;margin:4px 0 0"></p><label for="myname">השם שלי (מופיע למעלה ביומן)</label><input id="myname" type="text" autocomplete="name" placeholder="למשל: שירה כהן"><div id="acctpush"></div><div class="stack"><button class="ghost" data-act="exp">שמירת גיבוי לקובץ</button><label class="ghost" style="color:var(--mute)">ייבוא נתונים מקובץ גיבוי<input type="file" id="impf" accept=".json,application/json" hidden></label><div id="impq"></div><button class="ghost danger" data-act="logout">יציאה מהחשבון</button><button class="btn" data-act="acctClose">סגירה</button></div></div></div>
 <nav>
 <button data-act="tab" data-id="lessons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>שיעורים</span></button>
@@ -1120,13 +1121,14 @@ function saveBooking(){
   if(sig&&clashOk!==sig){clashOk=sig;err('⚠️ יש התנגשות עם: '+sig+'. אפשר לשנות את השעה, או ללחוץ שוב על "שמירת הזמנה" כדי לשמור בכל זאת.');const e=$('#err');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return false}
   clashOk='';}
  const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:+$('#f-dep').value||0,depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
- const oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
+ const isNew=!editId,oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
  // Lessons of this booking that were already in Google Calendar, to spot the ones that moved or were removed.
  const was=editId?S.lessons.filter(l=>l.bid===editId&&l.cal).map(l=>({...l})):[];
  if(editId){const o=S.bookings.find(x=>x.id===editId),keep=new Set(b.tfs.map(f=>f.path));rmFiles(tfsOf(o).filter(f=>!keep.has(f.path)));delete o.tf;Object.assign(o,{...b,id:o.id,paid:o.paid,rem:o.rem,pays:o.pays});b.id=o.id;S.lessons=S.lessons.filter(l=>l.bid!==editId)}else S.bookings.push(b);
  rows.forEach(r=>S.lessons.push({...r,id:r.id||uid(),bid:b.id,cal:oc[r.id]===r.date+r.start+r.end}));adding=false;editId=null;save();
  const upd=was.map(o=>({o,n:S.lessons.find(l=>l.id===o.id)||null})).filter(x=>!x.n||!x.n.cal);
  if(upd.length)setTimeout(()=>showCalUpd(b.name,upd),0);
+ else{const fresh=new Set(rows.filter(r=>!r.id).map(r=>r.date+r.start+r.end)),nl=S.lessons.filter(l=>l.bid===b.id&&!l.cal&&(isNew||fresh.has(l.date+l.start+l.end))).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start));if(nl.length)setTimeout(()=>showCalNew(b.name,nl,isNew),0)}
  return true;
 }
 
@@ -1275,13 +1277,22 @@ const rmFiles=fs=>{const p=fs.filter(Boolean).map(f=>f.path);if(p.length&&sb&&us
 let delAsk=null;
 function doDel(a,id){const before=S.bookings.slice();if(a==='del')S.lessons=S.lessons.filter(x=>x.id!==id);else{S.bookings=S.bookings.filter(x=>x.id!==id);S.lessons=S.lessons.filter(x=>x.bid!==id)}S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id));rmFiles(before.filter(b=>!S.bookings.includes(b)).flatMap(tfsOf));save()}
 // After editing a booking: lessons already in Google Calendar that moved or were removed need updating there too.
+// Right after saving: "saved" + one button per lesson that opens Google Calendar with the event filled in (Google adds one event per link).
+function showCalNew(name,ls,isNew){
+ const w=x=>fmtD(x.date)+', '+x.start+'–'+x.end,one=ls.length===1;
+ $('#askq').hidden=true;$('#askl').hidden=true;$('#askc').hidden=true;$('#askn').hidden=false;$('#ask').hidden=false;
+ $('#askntitle').textContent='✓ '+(isNew?(one?'השיעור':'ההזמנה')+' של '+name+' '+(one?'נשמר':'נשמרה'):(one?'השיעור החדש נשמר':'השיעורים החדשים נשמרו'));
+ $('#asknsub').textContent=one?'להוסיף ל-Google Calendar? ('+w(ls[0])+')':'להוסיף ל-Google Calendar? לחצי על כל שיעור, ובחלון שנפתח לחצי "שמירה".';
+ $('#asknlist').innerHTML=ls.map((l,i)=>`<a class="ibtn" data-act="cal" data-id="${l.id}" href="${calUrl(l)}" target="_blank" rel="noopener">${icoCal} <span class="ct">${one?'כן, להוסיף ליומן':'שיעור '+(i+1)+' · '+esc(w(l))}</span></a>`).join('');
+ $('#askndone').textContent='לא עכשיו';
+}
 function showCalUpd(name,upd){
  const w=x=>fmtD(x.date)+', '+x.start+'–'+x.end;
- $('#askq').hidden=true;$('#askl').hidden=true;$('#askc').hidden=false;$('#ask').hidden=false;$('#askcname').textContent=name;
+ $('#askq').hidden=true;$('#askl').hidden=true;$('#askc').hidden=false;$('#askn').hidden=true;$('#ask').hidden=false;$('#askcname').textContent=name;
  $('#askclist').innerHTML=upd.map(({o,n})=>`<div class="card sess"><div class="nm">${n?'השיעור זז':'השיעור הוסר'}</div><div class="sub">היה: ${w(o)}${n?'<br>עכשיו: '+w(n):''}</div><div class="acts"><a class="ibtn" href="${dayUrl(o)}" target="_blank" rel="noopener">${icoCal} מחיקת הישן ביומן</a>${n?`<a class="ibtn" data-act="cal" data-id="${n.id}" href="${calUrl(n)}" target="_blank" rel="noopener">${icoCal} הוספת המועד החדש</a>`:''}</div></div>`).join('');
 }
-function askUi(on,name){const o=$('#ask');o.hidden=!on;$('#askq').hidden=false;$('#askl').hidden=true;$('#askc').hidden=true;if(on)$('#asktxt').textContent='למחוק גם מהיומן שלך ב-Google Calendar'+(name?' (של '+name+')':'')+'?'}
-function showLinks(d){$('#askq').hidden=true;$('#askc').hidden=true;$('#askl').hidden=false;$('#ask').hidden=false;$('#askname').textContent=d.name;$('#asklist').innerHTML=d.ls.map(l=>{const[y,m,dd]=l.date.split('-').map(Number);return `<a class="btn full" style="margin-bottom:8px;text-align:center" href="https://calendar.google.com/calendar/r/day/${y}/${m}/${dd}" target="_blank" rel="noopener">${fmtD(l.date)}, ${l.start}–${l.end}</a>`}).join('')}
+function askUi(on,name){const o=$('#ask');o.hidden=!on;$('#askq').hidden=false;$('#askl').hidden=true;$('#askc').hidden=true;$('#askn').hidden=true;if(on)$('#asktxt').textContent='למחוק גם מהיומן שלך ב-Google Calendar'+(name?' (של '+name+')':'')+'?'}
+function showLinks(d){$('#askq').hidden=true;$('#askc').hidden=true;$('#askn').hidden=true;$('#askl').hidden=false;$('#ask').hidden=false;$('#askname').textContent=d.name;$('#asklist').innerHTML=d.ls.map(l=>{const[y,m,dd]=l.date.split('-').map(Number);return `<a class="btn full" style="margin-bottom:8px;text-align:center" href="https://calendar.google.com/calendar/r/day/${y}/${m}/${dd}" target="_blank" rel="noopener">${fmtD(l.date)}, ${l.start}–${l.end}</a>`}).join('')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const a=b.dataset.act,id=b.dataset.id;
@@ -1329,7 +1340,7 @@ document.addEventListener('click',e=>{
  else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
  else if(a==='qPay'){tab='pay';payOpen.add(id);monOpen.add('clients');render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
  else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
- else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')){b.classList.add('done');b.removeAttribute('data-act')}calMenu=null;setTimeout(render,400);return}
+ else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')||b.closest('#askn')){b.classList.add('done');b.removeAttribute('data-act');const ct=b.querySelector('.ct');if(ct)ct.textContent='✓ נוסף ליומן'+(ct.textContent.startsWith('שיעור')?' · '+ct.textContent:'');if(b.closest('#askn')){$('#askndone').textContent='סיימתי';if(!$$('#asknlist [data-act=cal]').length)setTimeout(()=>{if(!$('#askn').hidden)$('#ask').hidden=true},1500)}}calMenu=null;setTimeout(render,400);return}
  else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
  else if(a==='autoFill'){autoFill();return}
  else if(a==='addSess'){addSess();autoPrice();cash();return}
