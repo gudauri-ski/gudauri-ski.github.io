@@ -483,14 +483,15 @@ const cmp=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
 const bOf=l=>S.bookings.find(b=>b.id===l.bid)||{};
 const setStatus=t=>{const o=$('#toast');o.textContent=t;o.className='show';clearTimeout(setStatus.t);setStatus.t=setTimeout(()=>{o.className=''},2200)};
 const err=m=>{const e=$('#err');if(e)e.textContent=m};
-const DEP=['ממתין','שולם','הועבר לשירה לב'];
+const DEP=['ממתין','שולם'];
+let migSave=false;
 // Experience: a choice (first time / previous experience) + optional details. b.exp keeps the combined text for every display.
 const EXP1='גולש בפעם הראשונה',EXP1P='גולשים בפעם הראשונה',EXP2='עם ניסיון קודם',EXP_OLD={'פעם ראשונה':EXP1,'ניסיון קודם':EXP2,'נסיון קודם':EXP2,'עם נסיון קודם':EXP2};
 const expJoin=(t,d)=>t?(t===EXP2&&d?t+' ('+d+')':t):'';
 // Shown text: the first-time choice is stored in singular; with 2+ students it reads in plural.
 const expTxt=b=>{const x=b.exp||'',n=b.n||(b.ages||[]).filter(Boolean).length||1;return n>1?x.replace(EXP1,EXP1P):x};
 const expSplit=b=>{if(b.expT!=null)return [EXP_OLD[b.expT]||b.expT,(b.expD||'').replace(/נסיון/g,'ניסיון')];const x=(b.exp||'').trim().replace(/נסיון/g,'ניסיון');if(!x)return ['',''];if(/ראשונ|מתחיל|אין ניסיון|ללא ניסיון|בלי ניסיון/.test(x))return [EXP1,''];if(/^(יש ניסיון|ניסיון קודם|ניסיון|עם ניסיון|עם ניסיון קודם)$/.test(x))return [EXP2,''];return [EXP2,x]};
-const mig=()=>{S.blocks=S.blocks||[];S.bookings.forEach(b=>{if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
+const mig=()=>{S.blocks=S.blocks||[];S.bookings.forEach(b=>{if(b.depSt==='הועבר לשירה לב'){const d=+b.dep||0;if(d){b.total=Math.max(0,Math.round(((+b.total||0)-d)*100)/100);b.note=((b.note||'')+(b.note?'\n':'')+'מקדמה של '+(b.cur||'€')+d+' הועברה לשירה לב (הורדה מהסכום)')}b.dep=0;b.depSt='ממתין';b.u=Date.now();migSave=true}if(b.tf&&!b.tfs){b.tfs=[b.tf];delete b.tf}if(b.depSt==='שילם')b.depSt='שולם';else if(b.depSt==='לא שילם')b.depSt='ממתין';if((b.expT==null&&b.exp)||EXP_OLD[b.expT]){const[t,d]=expSplit(b);b.expT=t;b.expD=d;b.exp=expJoin(t,d)}if(+b.paid>0&&!b.pays){b.pays=[{id:uid(),a:+b.paid,c:symCode(b.cur),d:'',r:null}];b.paid=0}});S.bookings=S.bookings.filter(b=>S.lessons.some(l=>l.bid===b.id))};
 // ---- Cash payments in 4 currencies. Each payment keeps the day's rates (units per 1 euro), so its euro value never changes later.
 // p = {id, a: amount, c: 'EUR'|'USD'|'GEL'|'ILS', d: payment date, r: {USD,GEL,ILS}, rd: date of the rate}
 const CUR={EUR:'€',USD:'$',GEL:'₾',ILS:'₪'},CODES=['EUR','USD','GEL','ILS'];
@@ -620,7 +621,7 @@ const syncAt=()=>{try{return +localStorage.getItem('ski-sync-at')||0}catch(e){re
 const offBanner=()=>{const t=syncAt();let w='';if(t){const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');w=new Date().toDateString()===d.toDateString()?'היום ב־'+hm:d.getDate()+'.'+(d.getMonth()+1)+' ב־'+hm}return `<div class="offbar">📵 אין קליטה. מוצג מה שנשמר${w?' '+w:''}. אפשר רק לצפות, העריכה תחזור כשיהיה אינטרנט.</div>`};
 async function load(){
  loaded=false;netErr=false;render();
- try{await Promise.race([pull(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),9000))]);loaded=true;ro=false;if(dirty)flush();backup()}catch(e){netErr=true;if(S.bookings.length||S.lessons.length){ro=true;loaded=true}}
+ try{await Promise.race([pull(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),9000))]);loaded=true;ro=false;if(migSave){migSave=false;save()}if(dirty)flush();backup()}catch(e){netErr=true;if(S.bookings.length||S.lessons.length){ro=true;loaded=true}}
  if(!adding&&!editId&&!recovery)render();else updNet();
 }
 const updNet=()=>{const o=$('#offl');if(o)o.hidden=!(user&&!recovery&&!loaded&&(netErr||!navigator.onLine))};
@@ -947,16 +948,16 @@ const nB=n=>n===1?'הזמנה אחת':n+' הזמנות';
 const hrsOf=L=>L.reduce((s,l)=>s+(+l.dur||0),0);
 // Average per hour: agreed totals of euro bookings / hours of their lessons.
 const avgH=B=>{let t=0,h=0;B.forEach(b=>{if(b.cur!=='€'||!(+b.total))return;const bh=hrsOf(S.lessons.filter(l=>l.bid===b.id));if(bh){t+=+b.total;h+=bh}});return h?money(Math.round(t/h),'€'):''};
-// Money rows for a group of bookings: deposits (received / passed to Shira Lev), cash by currency, cash in euros, still due.
+// Money rows for a group of bookings: deposits received, cash by currency, cash in euros, still due.
 function moneyRows(B,L,hours){
- const dep={},sl={},cash={},due={},tips={};let cashEur=0,other=false;
- B.forEach(b=>{if(+b.dep){if(b.depSt==='שולם')dep[b.cur]=(dep[b.cur]||0)+ +b.dep;else if(b.depSt==='הועבר לשירה לב')sl[b.cur]=(sl[b.cur]||0)+ +b.dep}
+ const dep={},cash={},due={},tips={};let cashEur=0,other=false;
+ B.forEach(b=>{if(+b.dep){if(b.depSt==='שולם')dep[b.cur]=(dep[b.cur]||0)+ +b.dep}
   if(+b.paid)cash[b.cur]=(cash[b.cur]||0)+ +b.paid;
   (b.pays||[]).forEach(p=>{const k=CUR[p.c];if(p.tip){tips[k]=(tips[k]||0)+ +p.a;return}cash[k]=(cash[k]||0)+ +p.a;cashEur+=pEur(p);if(p.c!=='EUR')other=true});
   const r=remOf(b);if(r)due[b.cur]=(due[b.cur]||0)+r});
  const h=hrsOf(L),row=(t,v)=>`<div class="mrow"><span>${t}</span><b>${v}</b></div>`;
  return (hours?row('הזמנות',B.length)+row('שיעורים',L.length)+row('שעות הדרכה',h)+(avgH(B)?row('ממוצע לשעה',avgH(B)):''):'')
-  +row('מקדמות שהתקבלו',grp(dep)||'—')+(grp(sl)?row('מקדמות שהועברו לשירה לב',grp(sl)):'')
+  +row('מקדמות שהתקבלו',grp(dep)||'—')
   +row('תשלום ביום השיעור',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
   +(other?row('תשלום ביום השיעור בשווי יורו',money(r2(cashEur),'€')):'')
   +(grp(tips)?row('טיפים',grp(tips)):'')
@@ -1209,7 +1210,7 @@ async function autoFill(){
   return;
  }
  btn.disabled=true;n.textContent='קורא את ההודעה…';
- const prompt='אתה מחלץ פרטי הזמנה לשיעורי סקי מהודעה. החזר JSON בלבד עם המפתחות: name (שם המזמין), phone (מספר טלפון כפי שמופיע, או ""), students (מספר תלמידים, 1 עד 4), ages (מערך גילאים של התלמידים, מספרים), exp (ניסיון בקצרה, למשל "יש ניסיון" או "מתחילים", או ""), total (הסכום שסוכם, מספר או null), cur ("€" או "₪" או null), dep (סכום מקדמה, מספר או null), depSt ("שולם" אם נאמר שהמקדמה שולמה, "הועבר לשירה לב" אם נאמר שהועברה לשירה לב, אחרת "ממתין"), note (הערות נוספות שלא נכנסו לשדות אחרים, או ""), lessons (מערך של {date:"YYYY-MM-DD",start:"HH:MM",end:"HH:MM"}). התאריך של היום הוא '+today()+'. אם השנה חסרה, בחר את התאריך הקרוב הבא. שעות בפורמט 24 שעות. מה שלא מופיע בהודעה השאר "" או null. ההודעה:\n'+txt;
+ const prompt='אתה מחלץ פרטי הזמנה לשיעורי סקי מהודעה. החזר JSON בלבד עם המפתחות: name (שם המזמין), phone (מספר טלפון כפי שמופיע, או ""), students (מספר תלמידים, 1 עד 4), ages (מערך גילאים של התלמידים, מספרים), exp (ניסיון בקצרה, למשל "יש ניסיון" או "מתחילים", או ""), total (הסכום שסוכם, מספר או null), cur ("€" או "₪" או null), dep (סכום מקדמה, מספר או null), depSt ("שולם" אם נאמר שהמקדמה שולמה, אחרת "ממתין"), note (הערות נוספות שלא נכנסו לשדות אחרים, או ""), lessons (מערך של {date:"YYYY-MM-DD",start:"HH:MM",end:"HH:MM"}). התאריך של היום הוא '+today()+'. אם השנה חסרה, בחר את התאריך הקרוב הבא. שעות בפורמט 24 שעות. מה שלא מופיע בהודעה השאר "" או null. ההודעה:\n'+txt;
  try{fillFrom(await sampleFn.json(prompt,{modelTier:'quick'}));n.textContent='מולא. בדוק את הפרטים ותקן אם צריך.'}
  catch(e){n.textContent=e&&e.code==='not_granted'?'צריך לאשר שימוש ב-Claude כדי למלא אוטומטית.':'לא הצלחתי למלא, נסה שוב או מלא ידנית.'}
  btn.disabled=false;
