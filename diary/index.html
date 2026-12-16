@@ -1412,7 +1412,7 @@ document.addEventListener('click',e=>{
  else if(a==='qGo'){tab='cal';calD=id;calV='day';calSel=null;window.scrollTo(0,0)}
  else if(a==='qPay'){tab='pay';payOpen.add(id);monOpen.add('clients');render();const e=document.querySelector(`details[data-b="${id}"]`);if(e)e.scrollIntoView({block:'start'});return}
  else if(a==='view'){view=id;try{localStorage.setItem('ski-view',id)}catch(e){}}
- else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')||b.closest('#askn')){b.classList.add('done');b.removeAttribute('data-act');const ct=b.querySelector('.ct');if(ct)ct.textContent='✓ נוסף ליומן'+(ct.textContent.startsWith('שיעור')?' · '+ct.textContent:'');if(b.closest('#askn')){$('#askndone').textContent='סיימתי';b.href=dayUrl(S.lessons.find(y=>y.id===id)||{date:today()})}}calMenu=null;setTimeout(render,400);return}
+ else if(a==='cal'){const x=S.lessons.find(y=>y.id===id);if(x&&!x.cal){x.cal=true;save()}if(b.closest('#askc')||b.closest('#askn')){b.classList.add('done');b.removeAttribute('data-act');const ct=b.querySelector('.ct');if(ct)ct.textContent='✓ נוסף ליומן'+(ct.textContent.startsWith('שיעור')?' · '+ct.textContent:'');if(b.closest('#askn')){$('#askndone').textContent='סיימתי';{const nl=S.lessons.find(y=>y.id===id);if(nl)setTimeout(()=>{b.href=dayUrl(nl)},1500)}}}calMenu=null;setTimeout(render,400);return}
  else if(a==='remind'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}setTimeout(render,400);return}
  else if(a==='autoFill'){autoFill();return}
  else if(a==='addSess'){addSess();autoPrice();cash();return}
