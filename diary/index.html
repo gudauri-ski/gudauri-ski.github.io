@@ -912,7 +912,9 @@ function lessonsList(up,past){
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const notOver=l=>l.date>today()||(l.date===today()&&(l.end||'23:59')>nowHM());
 const nextOf=id=>S.lessons.filter(l=>l.bid===id&&notOver(l)).sort(cmp)[0];
-const remList=()=>S.bookings.map(b=>({b,l:nextOf(b.id)})).filter(x=>x.l&&x.l.date<=addD(today(),Math.max(7,remDays()))).sort((a,c)=>cmp(a.l,c.l));
+// One reminder per booking: it is about the booking's first lesson; once that lesson ended, nothing to send.
+const firstOf=id=>S.lessons.filter(l=>l.bid===id).sort(cmp)[0];
+const remList=()=>S.bookings.map(b=>{const l=firstOf(b.id);return {b,l:l&&notOver(l)?l:null}}).filter(x=>x.l&&x.l.date<=addD(today(),Math.max(7,remDays()))).sort((a,c)=>cmp(a.l,c.l));
 const remCard=(b,l,top)=>{const p=waNum(b),when=`${l.date===today()?'היום':fmtD(l.date)}, ${l.start}–${l.end}`;
  const btn=!p?`<button class="ghost" style="font-size:.78rem;padding:4px 10px" data-act="edit" data-id="${b.id}">הוסף מספר טלפון כדי לשלוח תזכורת</button>`
   :(b.rem?`<button class="ptag ok" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn wa':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שליחת תזכורת</a><button class="ghost" style="font-size:.8rem;padding:4px 10px" data-act="markRem" data-id="${b.id}" title="שלחתי כבר בדרך אחרת">✓ נשלחה</button>`)+`<a class="ibtn ico" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa}</a>`;
