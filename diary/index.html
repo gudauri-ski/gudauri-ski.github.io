@@ -163,9 +163,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .seg button{background:transparent;border-radius:9px;padding:7px 16px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(16,40,58,.12)}
 .sum .card{padding:14px 16px}
-.sum .card:first-child{background:var(--okt)}
+.sum .card:not(.due){background:var(--okt)}
 .sum .due{background:var(--act)}
-.sum .card:first-child b{color:var(--ok)}
+.sum .card:not(.due) b{color:var(--ok)}
 .tw{border:0;box-shadow:var(--sh);border-radius:16px}
 .ent{border-color:transparent;box-shadow:var(--sh);border-radius:14px}
 .day{border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(16,40,58,.06);border-radius:12px}
@@ -974,8 +974,11 @@ function tplLive(){const t=$('#tpl');if(!t)return;S.tpl=t.value.trim()===DEF_TPL
 document.addEventListener('toggle',e=>{if(e.target.id==='tpld')tplOpen=e.target.open},true);
 const paidOf=b=>(b.depSt!=='ממתין'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
 const recOf=b=>(b.depSt==='שולם'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
-const remOf=b=>Math.max(0,r2((+b.total||0)-paidOf(b)));
-const sumBy=f=>{const o={};S.bookings.forEach(b=>{const v=f(b);if(v)o[b.cur]=(o[b.cur]||0)+v});const k=Object.entries(o);return k.length?k.map(([c,v])=>money(r2(v),c)).join(' + '):money(0)};
+// Still due: a gap of about 1 euro or less counts as fully paid; otherwise whole numbers only (no decimals).
+const tolOf=b=>b.cur==='₪'?4:1;
+const remOf=b=>{const r=(+b.total||0)-paidOf(b);return r<=tolOf(b)?0:Math.round(r)};
+const depRecOf=b=>b.depSt==='שולם'?+b.dep||0:0,lesRecOf=b=>(+b.paid||0)+paysOf(b);
+const sumBy=f=>{const o={};S.bookings.forEach(b=>{const v=f(b);if(v)o[b.cur]=(o[b.cur]||0)+v});const k=Object.entries(o);return k.length?k.map(([c,v])=>money(Math.round(v),c)).join(' + '):money(0)};
 const grp=o=>Object.entries(o).filter(([,v])=>v).map(([c,v])=>money(r2(v),c)).join(' · ');
 const dFull=d=>d?new Date(d+'T00:00').toLocaleDateString('he-IL'):'';
 const firstD=b=>{const l=S.lessons.filter(x=>x.bid===b.id).sort(cmp)[0];return l?l.date:''};
@@ -1004,7 +1007,7 @@ let payOpen=new Set(),monOpen=new Set();
 const payItem=(b,p)=>`<div class="pitem"><div>${p.tip?'<span class="pill" style="padding:2px 8px;font-size:.75rem;margin-inline-end:6px">טיפ</span>':''}<b>${money(r2(p.a),CUR[p.c])}</b>${p.c!=='EUR'&&p.r?` = ${money(r2(pEur(p)),'€')}`:''}<div class="sub">${[dFull(p.d),p.r?rateTxt(p.c,p.r):''].filter(Boolean).join(' · ')}</div></div><button class="trash${confirmId===p.id?' on':''}" data-act="delPay" data-id="${p.id}" data-b="${b.id}" aria-label="מחיקת התשלום">${confirmId===p.id?'למחוק?':icoDel}</button></div>`;
 function vPay(){
  const L=S.lessons;
- let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
+ let h=`<div class="sum"><div class="card"><small>התקבל ממקדמות</small><b>${sumBy(depRecOf)}</b></div><div class="card"><small>התקבל משיעורים</small><b>${sumBy(lesRecOf)}</b></div><div class="card due" style="grid-column:1/-1"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
  const pastH=hrsOf(L.filter(l=>l.date<today()));
  // Data: three small tiles in one row under a "נתונים" heading.
  const tile=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`;
@@ -1052,7 +1055,11 @@ async function addPay(id,btn,tip){
  btn.disabled=true;let r=null;
  try{r=await getRates(d)}catch(e){if(!(c==='EUR'&&b.cur==='€')){o.textContent='לא הצלחתי להביא את שער ההמרה. בדוק את החיבור ונסה שוב.';btn.disabled=false;return}}
  const p={id:uid(),a,c,d,r:r&&{USD:r.USD,GEL:r.GEL,ILS:r.ILS},rd:r&&r.d||''};if(tip)p.tip=true;
- (b.pays=b.pays||[]).push(p);payOpen.add(b.id);
+ b.pays=b.pays||[];
+ // Paid more than what is left: the lesson gets exactly what was due, the rest (whole numbers) is saved as a tip.
+ if(!tip&&+b.total){const left=Math.max(0,(+b.total||0)-paidOf(b)),v=pIn(p,b.cur);
+  if(v>0&&v-left>=1){const tipA=Math.floor(a*(v-left)/v);if(tipA>=1){p.a=r2(a-tipA);b.pays.push(Object.assign({},p,{id:uid(),a:tipA,tip:true}))}}}
+ if(p.a>0)b.pays.push(p);payOpen.add(b.id);
  save();render();
 }
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.b){t.open?payOpen.add(t.dataset.b):payOpen.delete(t.dataset.b)}else if(t.dataset&&t.dataset.m){t.open?monOpen.add(t.dataset.m):monOpen.delete(t.dataset.m)}},true);
