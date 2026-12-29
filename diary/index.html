@@ -170,7 +170,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .ent{border-color:transparent;box-shadow:var(--sh);border-radius:14px}
 .day{border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(16,40,58,.06);border-radius:12px}
 .chip{border-radius:6px;padding:1px 4px}
-.tbody{border-radius:10px}
+.tbody{border-radius:10px}.tbody[data-act]{cursor:pointer}
 .blk{border-radius:9px;box-shadow:0 2px 6px rgba(16,40,58,.18)}
 .empty{background:var(--card);border-radius:16px;box-shadow:var(--sh);margin-top:14px}
 nav{background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -642,7 +642,7 @@ async function start(u){
 // (This device's copy is kept only so unsent changes are not lost; it is never shown on its own.)
 let loaded=false,netErr=false,ro=false,offStub=false;
 // Offline on the mountain: when the cloud can't be reached, show this device's last copy READ ONLY (nothing can be changed until the internet is back).
-const RO_ACTS=new Set(['setSave','setOpen','edit','editBlk','del','delB','delBlk','delPay','addPay','addTip','addB','addBlk','saveB','saveBlk','remind','unrem','markRem','cal','rmTf','pushOn','pushOff','tplReset','tplIns','logout','addSess','rmSess','pickC','autoFill']);
+const RO_ACTS=new Set(['setSave','setOpen','edit','editBlk','del','delB','delBlk','delPay','addPay','addTip','addB','addBlk','saveB','saveBlk','remind','unrem','markRem','calSlot','cal','rmTf','pushOn','pushOff','tplReset','tplIns','logout','addSess','rmSess','pickC','autoFill']);
 const syncAt=()=>{try{return +localStorage.getItem('ski-sync-at')||0}catch(e){return 0}};
 const offBanner=()=>{const t=syncAt();let w='';if(t){const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');w=new Date().toDateString()===d.toDateString()?'היום ב־'+hm:d.getDate()+'.'+(d.getMonth()+1)+' ב־'+hm}return `<div class="offbar">📵 אין קליטה. מוצג מה שנשמר${w?' '+w:''}. אפשר רק לצפות, העריכה תחזור כשיהיה אינטרנט.</div>`};
 async function load(){
@@ -827,7 +827,7 @@ const tl=(days,hp)=>{
  const cols=days.map(d=>{
   const kb=K.filter(x=>x.date===d).map(x=>{const tm=x.start&&x.end,t=tm?(mins(x.start)-h0*60)/60*hp:0,ht=tm?Math.max(18,(mins(x.end)-mins(x.start))/60*hp-2):H-2;return `<button class="blk off${x.all?' all':''}${calSel===x.id?' on':''}" data-act="calPick" data-id="${x.id}" style="top:${t}px;height:${ht}px"><b>${esc(bkName(x))}</b>${wk||x.all?'':`<span>${x.start}–${x.end}</span>`}</button>`}).join('');
   const bl=kb+L.filter(l=>l.date===d).map(l=>{const t=(mins(l.start)-h0*60)/60*hp,ht=Math.max(18,(mins(l.end)-mins(l.start))/60*hp-2);return `<button class="blk${calSel===l.id?' on':''}" data-act="calPick" data-id="${l.id}" style="top:${t}px;height:${ht}px"><b>${esc(bOf(l).name)}</b>${wk?'':`<span>${l.start}–${l.end}</span>`}</button>`}).join('');
-  return `<div><div class="thd${d===today()?' tod':''}" style="height:${hd}px">${wk?`<button class="ghost" data-act="calGo" data-id="${d}">${new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'short'})} ${+d.slice(8)}</button>`:''}</div><div class="tbody" style="height:${H}px;--hp:${hp}px">${bl}</div></div>`}).join('');
+  return `<div><div class="thd${d===today()?' tod':''}" style="height:${hd}px">${wk?`<button class="ghost" data-act="calGo" data-id="${d}">${new Date(d+'T00:00').toLocaleDateString('he-IL',{weekday:'short'})} ${+d.slice(8)}</button>`:''}</div><div class="tbody" data-act="calSlot" data-id="${d}" data-h0="${h0}" data-hp="${hp}" title="לחיצה על מקום פנוי: הזמנה חדשה בשעה הזו" style="height:${H}px;--hp:${hp}px">${bl}</div></div>`}).join('');
  return `<div class="tl${wk?'':' day'}" style="grid-template-columns:40px repeat(${days.length},minmax(0,1fr))"><div><div style="height:${hd}px"></div><div class="axis" style="height:${H}px">${axis}</div></div>${cols}</div>`};
 function vCal(){
  if(!calD){const n=S.lessons.filter(l=>l.date>=today()).sort(cmp)[0];calD=n?n.date:today()}
@@ -1382,6 +1382,11 @@ document.addEventListener('click',e=>{
  if(a==='shIn')return;
  if(a==='wa')return;
  if(a==='openL'){openSheet(id);return}
+ // Tap an empty spot in the day/week schedule: new booking form with that day and time (rounded to the half hour), 2 hours.
+ if(a==='calSlot'){const r=b.getBoundingClientRect(),hp=+b.dataset.hp||60,m=Math.min(21*60,Math.max(7*60,Math.floor(((+b.dataset.h0||10)*60+(e.clientY-r.top)/hp*60)/30)*30)),hm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  sheetL=null;tab='lessons';adding=true;editId=null;formBid=uid();formTfs=[];calSel=null;confirmId=null;render();window.scrollTo(0,0);
+  const row=$('#sess .sess');if(row){row.querySelector('.s-date').value=id;setT(row.querySelector('.s-st'),hm(m));setT(row.querySelector('.s-en'),hm(Math.min(m+120,23*60)));row.querySelector('.s-dur').value=autoDur(hm(m),hm(Math.min(m+120,23*60)))}
+  autoPrice();cash();const nm=$('#f-name');if(nm)nm.focus({preventScroll:true});return}
  if(a==='shClose'){closeSheet();return}
  if(a==='acctClose'){$('#acctm').hidden=true;return}
  if(a==='setOpen'){if(ro){setStatus('אין קליטה: אפשר רק לצפות כרגע');return}$('#acctm').hidden=true;setupOpen=true;adding=false;editId=null;sheetL=null;render();scrollTo(0,0);return}
