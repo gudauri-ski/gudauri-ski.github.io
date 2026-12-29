@@ -1013,7 +1013,7 @@ const payItem=(b,p)=>`<div class="pitem"><div>${p.tip?'<span class="pill" style=
 function vPay(){
  const L=S.lessons;
  let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b><small style="margin-top:4px">ממקדמות: ${sumBy(depRecOf)}</small><small>משיעורים: ${sumBy(lesRecOf)}</small></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
- const pastH=hrsOf(L.filter(l=>l.date<today()));
+ const pastH=hrsOf(L.filter(l=>!notOver(l)));// lessons that already ended, today's included
  // Data: three small tiles in one row under a "נתונים" heading.
  const tile=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`;
  h+='<h2>נתונים</h2><div class="stats">'+tile('שעות הדרכה',hrsOf(L),pastH?`מתוכן ${pastH} היו`:'')+tile('הזמנות',S.bookings.length)+tile('ממוצע לשעה',avgH(S.bookings)||'—')+'</div>';
