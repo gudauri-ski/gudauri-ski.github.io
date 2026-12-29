@@ -642,7 +642,7 @@ async function start(u){
 // (This device's copy is kept only so unsent changes are not lost; it is never shown on its own.)
 let loaded=false,netErr=false,ro=false,offStub=false;
 // Offline on the mountain: when the cloud can't be reached, show this device's last copy READ ONLY (nothing can be changed until the internet is back).
-const RO_ACTS=new Set(['setSave','setOpen','edit','editBlk','del','delB','delBlk','delPay','addPay','addTip','addB','addBlk','saveB','saveBlk','remind','unrem','cal','rmTf','pushOn','pushOff','tplReset','tplIns','logout','addSess','rmSess','pickC','autoFill']);
+const RO_ACTS=new Set(['setSave','setOpen','edit','editBlk','del','delB','delBlk','delPay','addPay','addTip','addB','addBlk','saveB','saveBlk','remind','unrem','markRem','cal','rmTf','pushOn','pushOff','tplReset','tplIns','logout','addSess','rmSess','pickC','autoFill']);
 const syncAt=()=>{try{return +localStorage.getItem('ski-sync-at')||0}catch(e){return 0}};
 const offBanner=()=>{const t=syncAt();let w='';if(t){const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');w=new Date().toDateString()===d.toDateString()?'היום ב־'+hm:d.getDate()+'.'+(d.getMonth()+1)+' ב־'+hm}return `<div class="offbar">📵 אין קליטה. מוצג מה שנשמר${w?' '+w:''}. אפשר רק לצפות, העריכה תחזור כשיהיה אינטרנט.</div>`};
 async function load(){
@@ -908,11 +908,14 @@ function lessonsList(up,past){
  return h;
 }
 
-const nextOf=id=>S.lessons.filter(l=>l.bid===id&&l.date>=today()).sort(cmp)[0];
+// A lesson that already ended (today, after its end time) no longer needs a reminder.
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const notOver=l=>l.date>today()||(l.date===today()&&(l.end||'23:59')>nowHM());
+const nextOf=id=>S.lessons.filter(l=>l.bid===id&&notOver(l)).sort(cmp)[0];
 const remList=()=>S.bookings.map(b=>({b,l:nextOf(b.id)})).filter(x=>x.l&&x.l.date<=addD(today(),Math.max(7,remDays()))).sort((a,c)=>cmp(a.l,c.l));
 const remCard=(b,l,top)=>{const p=waNum(b),when=`${l.date===today()?'היום':fmtD(l.date)}, ${l.start}–${l.end}`;
  const btn=!p?`<button class="ghost" style="font-size:.78rem;padding:4px 10px" data-act="edit" data-id="${b.id}">הוסף מספר טלפון כדי לשלוח תזכורת</button>`
-  :(b.rem?`<button class="ptag ok" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn wa':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שליחת תזכורת</a>`)+`<a class="ibtn ico" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa}</a>`;
+  :(b.rem?`<button class="ptag ok" style="border:0" data-act="unrem" data-id="${b.id}" title="לחיצה תבטל את הסימון">✓ תזכורת נשלחה</button>`:`<a class="${top?'btn wa':'ibtn'}" data-act="remind" data-id="${b.id}" data-l="${l.id}" href="${waUrl(l)}" target="_blank" rel="noopener">${icoWa} שליחת תזכורת</a><button class="ghost" style="font-size:.8rem;padding:4px 10px" data-act="markRem" data-id="${b.id}" title="שלחתי כבר בדרך אחרת">✓ נשלחה</button>`)+`<a class="ibtn ico" href="${waLink(p,'')}" target="_blank" rel="noopener" title="צ׳אט בוואטסאפ" aria-label="צ׳אט בוואטסאפ">${icoWa}</a>`;
  return `<div class="card rcard tap${top?' due':''}" data-act="openL" data-id="${l.id}" role="button" tabindex="0" aria-label="פרטי השיעור של ${esc(b.name)}"><div class="when"><b>${l.start}</b><span>${l.date===today()?'היום':fmtS(l.date)}</span><span>עד ${l.end}</span></div><div class="info"><div class="nm">${esc(b.name)}</div>${facts(b)}<div class="acts">${btn}</div></div></div>`};
 // ---- Phone notifications (Web Push). The phone's push address is kept in S.set.push (synced with the diary);
 // a GitHub Action in gudauri-ski/diary-backups sends the reminder when it's time (remDays before the lesson).
@@ -951,7 +954,7 @@ function pushCard(rd){
  return `<div class="pushc"><div class="ph">${icoBell}<span>התראות</span><span class="st${pushHere?' on':''}">${pushHere?'פעיל כאן':n?'פעיל ב־'+(n===1?'מכשיר אחד':n+' מכשירים'):'כבוי'}</span></div><p>${p}</p>${btn?`<div class="acts">${btn}</div>`:''}</div>`;
 }
 function vRemind(){
- const t=today(),all=S.lessons.filter(l=>l.date>=t).sort(cmp),rd=remDays(),lim=addD(t,rd),due=remList().filter(x=>!x.b.rem&&x.l.date<=lim);
+ const t=today(),all=S.lessons.filter(notOver).sort(cmp),rd=remDays(),lim=addD(t,rd),due=remList().filter(x=>!x.b.rem&&x.l.date<=lim);
  pushCheck();
  let h='';
  h+=`<div class="remset"><label for="remd" style="margin:0">להזכיר לשלוח</label><select id="remd">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===rd?' selected':''}>${daysTxt(n)}</option>`).join('')}</select><span>לפני השיעור</span></div>`;
@@ -1397,6 +1400,7 @@ document.addEventListener('click',e=>{
  if(a==='pushOn'){pushOn();return}
  if(a==='pushOff'){pushOff();return}
  if(a==='pushTest'){navigator.serviceWorker.ready.then(r=>r.showNotification('בדיקה: ההתראות עובדות',{body:'כך תיראה התראה לפני שיעור.',icon:'icon-192.png',dir:'rtl',lang:'he'}));try{localStorage.setItem('push-tested','1')}catch(e){}setStatus('נשלחה התראת בדיקה. ההגדרה הושלמה');setTimeout(render,2500);return}
+ if(a==='markRem'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=true;save()}render();return}
  if(a==='unrem'){const x=S.bookings.find(y=>y.id===id);if(x){x.rem=false;save()}render();return}
  if(a==='impYes'){if(impData){S={bookings:impData.bookings,lessons:impData.lessons,blocks:impData.blocks||[],tpl:impData.tpl||S.tpl||'',tplU:S.tplU,set:S.set,setU:S.setU,del:S.del||{}};mig();tab='lessons';adding=false;editId=null;calD=null;save();impData=null;$('#impq').innerHTML='<div class="okmsg">✓ הנתונים יובאו</div>';render()}return}
  if(a==='tab'){sheetL=null;tab=id;adding=false;editId=null;confirmId=null;calMenu=null;blkForm=false;blkEdit=null}
