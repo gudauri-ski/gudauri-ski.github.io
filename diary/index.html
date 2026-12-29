@@ -1001,11 +1001,10 @@ function moneyRows(B,L,hours){
   const r=remOf(b);if(r)due[b.cur]=(due[b.cur]||0)+r});
  const h=hrsOf(L),row=(t,v)=>`<div class="mrow"><span>${t}</span><b>${v}</b></div>`;
  return (hours?row('הזמנות',B.length)+row('שיעורים',L.length)+row('שעות הדרכה',h)+(avgH(B)?row('ממוצע לשעה',avgH(B)):''):'')
-  +row('מקדמות שהתקבלו',grp(dep)||'—')
-  +row('תשלום ביום השיעור',[CUR.EUR,CUR.USD,CUR.GEL,CUR.ILS].filter(c=>cash[c]).map(c=>money(r2(cash[c]),c)).join(' · ')||'—')
-  +(other?row('תשלום ביום השיעור בשווי יורו',money(r2(cashEur),'€')):'')
-  +(grp(tips)?row('טיפים',grp(tips)):'')
-  +row('ממתין לתשלום',grp(due)||'—');
+  // Only what is not already in the cards above: how much money came in each currency (lesson payments), and tips.
+  +'<div class="sub" style="margin-bottom:4px">קיבלתי על שיעורים, לפי מטבע:</div>'
+  +([['EUR','ביורו'],['GEL','בלארי'],['USD','בדולר'],['ILS','בשקל']].filter(([c])=>cash[CUR[c]]).map(([c,t])=>row(t,money(Math.round(cash[CUR[c]]),CUR[c]))).join('')||row('עדיין לא התקבל','—'))
+  +(grp(tips)?row('טיפים',Object.entries(tips).filter(([,v])=>v).map(([c,v])=>money(Math.round(v),c)).join(' · ')):'');
 }
 const icoChev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
 let payOpen=new Set(),monOpen=new Set();
