@@ -499,7 +499,7 @@ const cmp=(a,b)=>(a.date+a.start).localeCompare(b.date+b.start);
 const bOf=l=>S.bookings.find(b=>b.id===l.bid)||{};
 const setStatus=t=>{const o=$('#toast');o.textContent=t;o.className='show';clearTimeout(setStatus.t);setStatus.t=setTimeout(()=>{o.className=''},2200)};
 const err=m=>{const e=$('#err');if(e)e.textContent=m};
-const DEP=['ממתין','שולם'];
+const DEP=['ממתין','שולם','ללא מקדמה'],NODEP='ללא מקדמה';
 let migSave=false;
 // Experience: a choice (first time / previous experience) + optional details. b.exp keeps the combined text for every display.
 const EXP1='גולש בפעם הראשונה',EXP1P='גולשים בפעם הראשונה',EXP2='עם ניסיון קודם',EXP_OLD={'פעם ראשונה':EXP1,'ניסיון קודם':EXP2,'נסיון קודם':EXP2,'עם נסיון קודם':EXP2};
@@ -884,7 +884,7 @@ function qHtml(){
   return `<div class="card qres"><div class="nm">${esc(b.name)}</div>${b.phone?`<div class="sub"><bdi dir="ltr">${esc(b.phone)}</bdi></div>`:''}
 <div class="sub">${L.length} שיעורים · ${hrsOf(L)} שעות</div>
 <div class="qls">${L.map(l=>`<button class="qd${l.date<t?' past':''}" data-act="qGo" data-id="${l.date}">${fmtS(l.date)} ${l.start}</button>`).join('')||'<span class="sub">אין שיעורים</span>'}</div>
-<div class="sub">שולם: <b>${money(r2(paidOf(b)),b.cur)}</b> · נשאר: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
+<div class="sub">${r?`שולם: <b>${money(Math.round(paidOf(b)),b.cur)}</b> · נשאר: <b style="color:var(--accent)">${money(r,b.cur)}</b>`:'<b style="color:var(--ok)">✓ שולם במלואו</b>'}</div>
 ${noteB(b)}<div class="acts"><button class="ghost" data-act="edit" data-id="${b.id}">עריכה</button><button class="ghost" data-act="qPay" data-id="${b.id}">לתשלומים</button></div></div>`}).join('');
 }
 function vLessons(){
@@ -977,7 +977,7 @@ let tplOpen=false;
 // Live update while typing: refresh the reminder links and the example without re-rendering (keeps the keyboard open).
 function tplLive(){const t=$('#tpl');if(!t)return;S.tpl=t.value.trim()===DEF_TPL?'':t.value;$$('[data-act=remind][data-l]').forEach(a=>{const l=S.lessons.find(x=>x.id===a.dataset.l);if(l)a.href=waUrl(l)});const ex=$('#tplex'),al=S.lessons.filter(l=>l.date>=today()).sort(cmp),l=al.find(x=>waNum(bOf(x)))||al[0];if(ex&&l)ex.textContent=remMsg(l)}
 document.addEventListener('toggle',e=>{if(e.target.id==='tpld')tplOpen=e.target.open},true);
-const paidOf=b=>(b.depSt!=='ממתין'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
+const paidOf=b=>(b.depSt==='שולם'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
 const recOf=b=>(b.depSt==='שולם'?+b.dep||0:0)+(+b.paid||0)+paysOf(b);
 // Still due: a gap of about 1 euro or less counts as fully paid; otherwise whole numbers only (no decimals).
 const tolOf=b=>b.cur==='₪'?4:1;
@@ -1037,7 +1037,7 @@ ${(b.pays||[]).length?`<div class="plist">${b.pays.map(p=>payItem(b,p)).join('')
 <div class="padd"><div><label>סכום</label><input type="number" inputmode="decimal" min="0" class="pa" data-id="${b.id}"></div><div><label>מטבע</label><select class="pc" data-id="${b.id}">${CODES.map(c=>`<option value="${c}">${CUR[c]} ${{EUR:'יורו',USD:'דולר',GEL:'לארי',ILS:'שקל'}[c]}</option>`).join('')}</select></div><div><label>תאריך</label><input type="date" class="pd" data-id="${b.id}" value="${today()}"></div></div>
 <div class="pprev"></div>
 <div class="acts"><button class="btn" data-act="addPay" data-id="${b.id}">הוספת תשלום</button><button class="ghost" data-act="addTip" data-id="${b.id}">הוספה כטיפ</button></div>
-<div class="remain">נשאר לתשלום במזומן: <b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>
+<div class="remain">${r?`נשאר לתשלום במזומן: <b style="color:var(--accent)">${money(r,b.cur)}</b>`:'<b style="color:var(--ok)">✓ שולם במלואו</b>'}</div>
 <div class="sub" style="margin-top:6px">תנאי הזמנה: ${b.terms?'✓ נחתם':'לא נחתם'}${tfsOf(b).map((f,i,a)=>` · <button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${a.length>1?' '+(i+1):''}</button>`).join('')}</div>
 <div class="acts">${edt(b.id)}${del(b.id,'delB')}</div></div></details>`});
  h+='</div></details>';
@@ -1105,7 +1105,7 @@ function sheetHtml(){
  h+=sec('גולשים',kv('מספר גולשים',n)+(a.length?kv(a.length>1?'גילאים':'גיל',esc(a.join(', '))):'')+(b.exp?kv('ניסיון',esc(expTxt(b))):''));
  if(L.length>1)h+=sec('כל השיעורים בהזמנה ('+L.length+')',L.map(x=>kv(fmtS(x.date),x.start+'–'+x.end,x.id===l.id?'cur':'')).join(''));
  if(+b.total){const r=remOf(b),tips=(b.pays||[]).filter(x=>x.tip);
-  h+=sec('תשלום',kv('סכום שסוכם',money(b.total,b.cur))+(+b.dep?kv('מקדמה',money(b.dep,b.cur)+' · '+esc(b.depSt||'')):'')+kv('שולם עד עכשיו',money(r2(paidOf(b)),b.cur))+`<div class="kv"><span>נשאר לתשלום</span><b style="color:${r?'var(--accent)':'var(--ok)'}">${r?money(r,b.cur):'שולם במלואו'}</b></div>`+(tips.length?kv('טיפים',tips.map(x=>(CUR[x.c]||'')+x.a).join(', ')):''))}
+  h+=sec('תשלום',kv('סכום שסוכם',money(b.total,b.cur))+(+b.dep?kv('מקדמה',money(b.dep,b.cur)+' · '+esc(b.depSt||'')):'')+kv('שולם עד עכשיו',money(r2(paidOf(b)),b.cur))+`${r?`<div class="kv"><span>נשאר לתשלום</span><b style="color:var(--accent)">${money(r,b.cur)}</b></div>`:'<div class="kv"><b style="color:var(--ok)">✓ שולם במלואו</b></div>'}`+(tips.length?kv('טיפים',tips.map(x=>(CUR[x.c]||'')+x.a).join(', ')):''))}
  h+=sec('תנאי הזמנה',`<div class="kv"><span>${b.terms?'✓ נחתם':'לא נחתם'}</span><b>${tfsOf(b).map((f,i,A)=>`<button class="linkb" data-act="viewTf" data-id="${b.id}" data-i="${i}">צפייה בקובץ${A.length>1?' '+(i+1):''}</button>`).join(' ')}</b></div>`);
  if(b.note)h+=sec('הערות',`<div class="shnote">${esc(b.note)}</div>`);
  h+=`<button class="ghost danger shdel" data-act="del" data-id="${l.id}">${confirmId===l.id?'בטוח? לחיצה נוספת תמחק את השיעור':'מחיקת השיעור הזה'}</button>${L.length>1?`<button class="ghost danger shdel" style="margin-top:8px" data-act="delB" data-id="${b.id}">${confirmId===b.id?'בטוח? לחיצה נוספת תמחק את כל '+L.length+' השיעורים':'מחיקת כל השיעורים בהזמנה ('+L.length+')'}</button>`:''}</div></div>`;
@@ -1162,8 +1162,8 @@ const depOf=v=>Math.round((+v||0)*sv('depPct'))/100;
 const kindTxt=k=>k==='board'?'סנובורד':'סקי';
 const kindTag=l=>sv('kind')==='both'?' · '+(l.kind==='board'?'🏂 ':'⛷️ ')+kindTxt(l.kind):'';
 let setupOpen=false;
-function autoPrice(){const t=$('#f-total');if(!t||t.dataset.manual||$('#f-cur').value!=='€')return;const h=$$('#sess .s-dur').reduce((a,x)=>a+(+x.value||0),0),n=+$('#f-n').value||1,v=h*(+(sv('prices')||[])[n-1]||0);t.value=v||'';const d=$('#f-dep');if(d&&!d.dataset.manual)d.value=depOf(v)||''}
-const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value!=='ממתין'?d:0)),$('#f-cur').value)};
+function autoPrice(){const t=$('#f-total');if(!t||t.dataset.manual||$('#f-cur').value!=='€')return;const h=$$('#sess .s-dur').reduce((a,x)=>a+(+x.value||0),0),n=+$('#f-n').value||1,v=h*(+(sv('prices')||[])[n-1]||0);t.value=v||'';const d=$('#f-dep');if(d&&!d.dataset.manual&&$('#f-depst').value!==NODEP)d.value=depOf(v)||''}
+const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value==='שולם'?d:0)),$('#f-cur').value)};
 function setExp(t,d){const s=$('#f-expt');if(!s)return;s.value=t||'';$('#f-expd').value=d||'';$('#expdw').hidden=s.value!==EXP2}
 function fillForm(b){
  $('#f-name').closest('.card').insertAdjacentHTML('afterbegin','<div class="nm">עריכת הזמנה</div>');
@@ -1191,7 +1191,7 @@ function saveBooking(){
   const sig=[...new Set(hit)].join(' · ');
   if(sig&&clashOk!==sig){clashOk=sig;err('⚠️ יש התנגשות עם: '+sig+'. אפשר לשנות את השעה, או ללחוץ שוב על "שמירת הזמנה" כדי לשמור בכל זאת.');const e=$('#err');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return false}
   clashOk='';}
- const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:+$('#f-dep').value||0,depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
+ const b={id:uid(),name,phone:$('#f-phone').value.trim(),n:+$('#f-n').value,ages:$$('.f-age').map(i=>+i.value||0),expT:$('#f-expt').value,expD:$('#f-expt').value===EXP2?$('#f-expd').value.trim():'',exp:expJoin($('#f-expt').value,$('#f-expd').value.trim()),note:$('#f-note').value.trim(),cur:$('#f-cur').value,total:+$('#f-total').value||0,dep:$('#f-depst').value===NODEP?0:(+$('#f-dep').value||0),depSt:$('#f-depst').value,paid:0,terms:$('#f-terms').checked,tfs:formTfs.slice()};if(!editId&&formBid)b.id=formBid;
  const isNew=!editId,oc={};S.lessons.forEach(l=>{if(l.cal)oc[l.id]=l.date+l.start+l.end});
  // Lessons of this booking that were already in Google Calendar, to spot the ones that moved or were removed.
  const was=editId?S.lessons.filter(l=>l.bid===editId&&l.cal).map(l=>({...l})):[];
@@ -1456,10 +1456,11 @@ document.addEventListener('change',e=>{
  if(t.id==='bk-all'){bkAllUi(t.checked);return}
  if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';bkAllUi(c.checked)}return}
  if(t.id==='bk-date'){const o=$('#bk-to');if(o&&(!o.value||o.value<t.value))o.value=t.value;return}
+ if(t.id==='f-depst'&&t.value===NODEP){const d=$('#f-dep');if(d)d.value=''}
  if(t.id==='f-expt'){setExp(t.value,$('#f-expd').value);return}
  if(t.id==='f-n'){$('#ages').innerHTML=ageHtml(+t.value,$$('.f-age').map(i=>i.value))}
  else if(t.classList.contains('s-st')||t.classList.contains('s-en')){const r=t.closest('.sess'),s=r.querySelector('.s-st').value,en=r.querySelector('.s-en').value;if(s&&en)r.querySelector('.s-dur').value=autoDur(s,en)}
- else if(t.dataset.f){const b=S.bookings.find(x=>x.id===t.dataset.id);if(b){b[t.dataset.f]=t.tagName==='SELECT'?t.value:(+t.value||0);save();render()}}
+ else if(t.dataset.f){const b=S.bookings.find(x=>x.id===t.dataset.id);if(b){b[t.dataset.f]=t.tagName==='SELECT'?t.value:(+t.value||0);if(t.dataset.f==='depSt'&&t.value===NODEP)b.dep=0;save();render()}}
  if(t.id==='f-n'||t.id==='f-cur'||t.closest('#sess'))autoPrice();
  cash();
 });
