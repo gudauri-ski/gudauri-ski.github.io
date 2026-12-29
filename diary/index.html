@@ -163,9 +163,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .seg button{background:transparent;border-radius:9px;padding:7px 16px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--brand);font-weight:700;box-shadow:0 1px 3px rgba(16,40,58,.12)}
 .sum .card{padding:14px 16px}
-.sum .card:not(.due){background:var(--okt)}
+.sum .card:not(.due){background:var(--okt)}.sum .card.tot{background:var(--tint)}.sum .card.tot b{color:var(--brand)}
 .sum .due{background:var(--act)}
-.sum .card:not(.due) b{color:var(--ok)}
+.sum .card:not(.due):not(.tot) b{color:var(--ok)}
 .tw{border:0;box-shadow:var(--sh);border-radius:16px}
 .ent{border-color:transparent;box-shadow:var(--sh);border-radius:14px}
 .day{border-color:transparent;background:var(--card);box-shadow:0 1px 2px rgba(16,40,58,.06);border-radius:12px}
@@ -1012,7 +1012,7 @@ let payOpen=new Set(),monOpen=new Set();
 const payItem=(b,p)=>`<div class="pitem"><div>${p.tip?'<span class="pill" style="padding:2px 8px;font-size:.75rem;margin-inline-end:6px">טיפ</span>':''}<b>${money(r2(p.a),CUR[p.c])}</b>${p.c!=='EUR'&&p.r?` = ${money(r2(pEur(p)),'€')}`:''}<div class="sub">${[dFull(p.d),p.r?rateTxt(p.c,p.r):''].filter(Boolean).join(' · ')}</div></div><button class="trash${confirmId===p.id?' on':''}" data-act="delPay" data-id="${p.id}" data-b="${b.id}" aria-label="מחיקת התשלום">${confirmId===p.id?'למחוק?':icoDel}</button></div>`;
 function vPay(){
  const L=S.lessons;
- let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b><small style="margin-top:4px">ממקדמות: ${sumBy(depRecOf)}</small><small>משיעורים: ${sumBy(lesRecOf)}</small></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
+ let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b><small style="margin-top:4px">ממקדמות: ${sumBy(depRecOf)}</small><small>משיעורים: ${sumBy(lesRecOf)}</small></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div><div class="card tot" style="grid-column:1/-1"><small>סך הכול לעונה (התקבל + ממתין)</small><b>${sumBy(b=>recOf(b)+remOf(b))}</b></div></div>`;
  const pastH=hrsOf(L.filter(l=>!notOver(l)));// lessons that already ended, today's included
  // Data: three small tiles in one row under a "נתונים" heading.
  const tile=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`;
