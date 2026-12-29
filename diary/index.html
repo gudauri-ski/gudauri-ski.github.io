@@ -1007,7 +1007,7 @@ let payOpen=new Set(),monOpen=new Set();
 const payItem=(b,p)=>`<div class="pitem"><div>${p.tip?'<span class="pill" style="padding:2px 8px;font-size:.75rem;margin-inline-end:6px">טיפ</span>':''}<b>${money(r2(p.a),CUR[p.c])}</b>${p.c!=='EUR'&&p.r?` = ${money(r2(pEur(p)),'€')}`:''}<div class="sub">${[dFull(p.d),p.r?rateTxt(p.c,p.r):''].filter(Boolean).join(' · ')}</div></div><button class="trash${confirmId===p.id?' on':''}" data-act="delPay" data-id="${p.id}" data-b="${b.id}" aria-label="מחיקת התשלום">${confirmId===p.id?'למחוק?':icoDel}</button></div>`;
 function vPay(){
  const L=S.lessons;
- let h=`<div class="sum"><div class="card"><small>התקבל ממקדמות</small><b>${sumBy(depRecOf)}</b></div><div class="card"><small>התקבל משיעורים</small><b>${sumBy(lesRecOf)}</b></div><div class="card due" style="grid-column:1/-1"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
+ let h=`<div class="sum"><div class="card"><small>התקבל</small><b>${sumBy(recOf)}</b><small style="margin-top:4px">ממקדמות: ${sumBy(depRecOf)}</small><small>משיעורים: ${sumBy(lesRecOf)}</small></div><div class="card due"><small>ממתין לתשלום</small><b>${sumBy(remOf)}</b></div></div>`;
  const pastH=hrsOf(L.filter(l=>l.date<today()));
  // Data: three small tiles in one row under a "נתונים" heading.
  const tile=(t,v,x)=>`<div class="card"><small>${t}</small><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`;
