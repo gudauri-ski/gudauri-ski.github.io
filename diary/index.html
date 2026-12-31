@@ -1145,7 +1145,7 @@ function render(){
  // Header: big weekday + date (e.g. "שישי / 11.12"), and how many lessons are today.
  {const t=today(),d=new Date(t+'T00:00'),n=S.lessons.filter(l=>l.date===t).length;
   $('#htitle').innerHTML=esc(d.toLocaleDateString('he-IL',{weekday:'long'}).replace(/^יום /,''))+'<br>'+d.getDate()+'.'+(d.getMonth()+1);
-  const nm=((S.set||{}).name||'').trim();$('#hdate').textContent='יומן שיעורי סקי'+(nm?' · '+nm:'')}
+  const nm=((S.set||{}).name||'').trim();$('#hdate').textContent='יומן שיעורי '+({board:'סנובורד',both:'סקי וסנובורד'}[sv('kind')]||'סקי')+(nm?' · '+nm:'')}
 }
 function addSess(){
  const box=$('#sess'),rows=box.querySelectorAll('.sess'),last=rows[rows.length-1];
