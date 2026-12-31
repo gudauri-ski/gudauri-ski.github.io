@@ -787,7 +787,7 @@ function bookingForm(){return `<div class="card">${1?`<div class="autofill"><lab
 <h3>שיעורים</h3><div id="sess">${sessRow(1)}</div><div class="acts"><button class="ghost" data-act="addSess">+ הוספת שיעור נוסף להזמנה</button></div>
 <h3>תשלום</h3>
 <div class="row"><div><label for="f-total">סכום שסוכם (אוטומטי)</label><input id="f-total" type="number" inputmode="numeric" min="0"></div><div><label for="f-cur">מטבע</label><select id="f-cur"><option value="€">יורו €</option><option value="₪">שקל ₪</option></select></div></div>
-<div class="row"><div><label for="f-dep">סכום מקדמה (10% אוטומטי)</label><input id="f-dep" type="number" inputmode="numeric" min="0"></div><div><label for="f-depst">מקדמה</label><select id="f-depst">${DEP.map(o=>`<option>${o}</option>`).join('')}</select></div></div>
+<div class="row"><div><label for="f-dep">סכום מקדמה (10% אוטומטי)</label><input id="f-dep" type="number" inputmode="numeric" min="0"></div><div><label for="f-depst">מקדמה</label><select id="f-depst">${DEP.map(o=>`<option${+sv('depPct')===0&&o===NODEP?' selected':''}>${o}</option>`).join('')}</select></div></div>
 <div class="cashline">נשאר לתשלום במזומן: <b id="f-cash">€0</b></div>
 <h3>תנאי הזמנה</h3><label class="chkl"><input type="checkbox" id="f-terms"> חתם על תנאי הזמנת השיעור</label><div class="tfile" id="tfw"></div>
 <label for="f-note">הערות</label><textarea id="f-note" rows="3"></textarea>
@@ -1085,14 +1085,16 @@ function vSetup(first){
  return `<div class="card" style="margin-top:12px"><div class="nm">${first?'ברוכים הבאים ליומן 👋':'המחירון וההגדרות שלי'}</div>${first?'<p class="sub">כמה הגדרות קצרות כדי שהיומן יחשב לבד את המחירים. אפשר לשנות הכל אחר כך בתפריט החשבון.</p>':''}
 <label for="st-name">השם שלי (מופיע למעלה ביומן)</label><input id="st-name" autocomplete="name" value="${esc((S.set||{}).name||'')}">
 <label for="st-kind">מה אני מלמד/ת</label><select id="st-kind"><option value="ski"${k==='ski'?' selected':''}>⛷️ סקי</option><option value="board"${k==='board'?' selected':''}>🏂 סנובורד</option><option value="both"${k==='both'?' selected':''}>שניהם (אבחר בכל שיעור)</option></select>
-<label>מחיר לשעה (€), לפי מספר המודרכים</label>${[0,2,4].map(i=>`<div class="row">${box(i)}${box(i+1)}</div>`).join('')}
-<label for="st-dep">מקדמה (% מהסכום, 0 = בלי מקדמה)</label><input id="st-dep" type="number" inputmode="numeric" min="0" max="100" value="${sv('depPct')}">
+<label for="st-unit">המחיר שאני מכניס/ה הוא ל־</label><select id="st-unit"><option value="1"${+sv('pUnit')!==2?' selected':''}>שעה</option><option value="2"${+sv('pUnit')===2?' selected':''}>שעתיים</option></select>
+<label>מחיר (€), לפי מספר המודרכים</label>${[0,2,4].map(i=>`<div class="row">${box(i)}${box(i+1)}</div>`).join('')}
+<label for="st-depon">לוקח/ת מקדמה?</label><select id="st-depon"><option value="1"${+sv('depPct')>0?' selected':''}>כן</option><option value="0"${+sv('depPct')>0?'':' selected'}>לא</option></select>
+<div id="st-depbox"${+sv('depPct')>0?'':' hidden'}><label for="st-dep">כמה אחוז מקדמה</label><input id="st-dep" type="number" inputmode="numeric" min="1" max="100" value="${+sv('depPct')>0?sv('depPct'):10}"></div>
 <div id="err"></div><div class="acts"><button class="btn" data-act="setSave">${first?'שמירה והתחלה':'שמירה'}</button>${first?'':'<button class="ghost" data-act="setCancel">ביטול</button>'}</div></div>`;
 }
 function setSave(){
- const P=[0,1,2,3,4,5].map(i=>{const v=$('#st-p'+i).value.trim();return v===''?'':Math.max(0,+v||0)}),d=$('#st-dep').value.trim(),dep=d===''?10:+d;
- if(!(dep>=0&&dep<=100)){err('אחוז המקדמה צריך להיות בין 0 ל־100');return}
- S.set=Object.assign({},S.set,{name:$('#st-name').value.trim(),kind:$('#st-kind').value,prices:P,depPct:dep,onb:1});
+ const P=[0,1,2,3,4,5].map(i=>{const v=$('#st-p'+i).value.trim();return v===''?'':Math.max(0,+v||0)}),on=$('#st-depon').value==='1',d=$('#st-dep').value.trim(),dep=on?(d===''?10:+d):0;
+ if(on&&!(dep>0&&dep<=100)){err('אחוז המקדמה צריך להיות בין 1 ל־100');return}
+ S.set=Object.assign({},S.set,{name:$('#st-name').value.trim(),kind:$('#st-kind').value,prices:P,pUnit:+$('#st-unit').value||1,depPct:dep,onb:1});
  setupOpen=false;save();render();setStatus('ההגדרות נשמרו');
 }
 function sheetHtml(){
@@ -1156,13 +1158,13 @@ function addSess(){
 // Auto price: 60€ an hour for one person + 20€ an hour for each extra person, by the hours of all lessons.
 // Stops once the total is typed by hand (or comes from an existing booking / pasted message).
 // Per-instructor settings (S.set, synced): price per hour by number of students, deposit %, lesson type.
-const SETD={prices:[60,80,100,120,140,160],depPct:10,kind:'ski'};
+const SETD={prices:[60,80,100,120,140,160],depPct:10,kind:'ski',pUnit:1};
 const sv=k=>{const x=(S.set||{})[k];return x!=null&&x!==''?x:SETD[k]};
 const depOf=v=>Math.round((+v||0)*sv('depPct'))/100;
 const kindTxt=k=>k==='board'?'סנובורד':'סקי';
 const kindTag=l=>sv('kind')==='both'?' · '+(l.kind==='board'?'🏂 ':'⛷️ ')+kindTxt(l.kind):'';
 let setupOpen=false;
-function autoPrice(){const t=$('#f-total');if(!t||t.dataset.manual||$('#f-cur').value!=='€')return;const h=$$('#sess .s-dur').reduce((a,x)=>a+(+x.value||0),0),n=+$('#f-n').value||1,v=h*(+(sv('prices')||[])[n-1]||0);t.value=v||'';const d=$('#f-dep');if(d&&!d.dataset.manual&&$('#f-depst').value!==NODEP)d.value=depOf(v)||''}
+function autoPrice(){const t=$('#f-total');if(!t||t.dataset.manual||$('#f-cur').value!=='€')return;const h=$$('#sess .s-dur').reduce((a,x)=>a+(+x.value||0),0),n=+$('#f-n').value||1,v=Math.round(h*(+(sv('prices')||[])[n-1]||0)/(+sv('pUnit')||1));t.value=v||'';const d=$('#f-dep');if(d&&!d.dataset.manual&&$('#f-depst').value!==NODEP)d.value=depOf(v)||''}
 const cash=()=>{const o=$('#f-cash');if(!o)return;const t=+$('#f-total').value||0,d=+$('#f-dep').value||0;o.textContent=money(Math.max(0,t-($('#f-depst').value==='שולם'?d:0)),$('#f-cur').value)};
 function setExp(t,d){const s=$('#f-expt');if(!s)return;s.value=t||'';$('#f-expd').value=d||'';$('#expdw').hidden=s.value!==EXP2}
 function fillForm(b){
@@ -1456,6 +1458,7 @@ document.addEventListener('change',e=>{
  if(t.id==='bk-all'){bkAllUi(t.checked);return}
  if(t.id==='bk-kind'){const c=$('#bk-all');if(c){c.checked=t.value==='יום חופש';bkAllUi(c.checked)}return}
  if(t.id==='bk-date'){const o=$('#bk-to');if(o&&(!o.value||o.value<t.value))o.value=t.value;return}
+ if(t.id==='st-depon'){const x=$('#st-depbox');if(x)x.hidden=t.value!=='1';return}
  if(t.id==='f-depst'&&t.value===NODEP){const d=$('#f-dep');if(d)d.value=''}
  if(t.id==='f-expt'){setExp(t.value,$('#f-expd').value);return}
  if(t.id==='f-n'){$('#ages').innerHTML=ageHtml(+t.value,$$('.f-age').map(i=>i.value))}
